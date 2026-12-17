@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <script src="/js/telemetry.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pywalk — ostebovik.net</title>
+  <meta name="description" content="pywalk: a one-way backup copier and checker for Windows, written in Python while learning the language. Free download with README, MIT license.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="ostebovik.net">
+  <meta property="og:title" content="pywalk — ostebovik.net">
+  <meta property="og:description" content="pywalk: a one-way backup copier and checker for Windows, written in Python while learning the language. Free download with README, MIT license.">
+  <meta property="og:url" content="https://ostebovik.net/pywalk/">
+  <meta property="og:image" content="https://ostebovik.net/img/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Gerard Ostebovik, Azure Cloud Portfolio: AZ-900, AZ-104, AI-103 in progress">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&family=Barlow:wght@300;400;500&display=swap"
+    rel="stylesheet" />
+    rel="stylesheet" />
+  <style>
+    /* ── Design tokens ─────────────────────────────────────────── */
+    :root {
+      --black: #0a0a0a;
+      --orange: #FD5A1E;
+      --orange-dim: #c44415;
+      --cream: #EFE4B0;
+      --cream-dim: #b8ad84;
+      --surface-1: #111213;
+      --surface-2: #16181c;
+      --surface-3: #1e2128;
+      --surface-4: #252830;
+      --border: #2a2d35;
+      --border-lit: #3a3d47;
+      --text-primary: #e8e4d8;
+      --text-secondary: #a8a49c;
+      --text-dim: #706c66;
+      --blue: #4a9eff;
+      --teal: #2dd4bf;
+      --amber: #f59e0b;
+      --purple: #a78bfa;
+      --green: #34d399;
+      --red: #f87171;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--text-primary);
+      font-family: 'Barlow', sans-serif;
+      font-weight: 400;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ── Nav ───────────────────────────────────────────────────── */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 56px;
+      background: rgba(10, 10, 10, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-brand {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.05em;
+      text-decoration: none;
+      color: var(--cream);
+    }
+
+    .nav-brand span {
+      color: var(--orange);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: var(--text-secondary);
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--orange);
+    }
+
+    /* ── Hero ──────────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      padding: 140px 2rem 80px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .hero-eyebrow {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .hero-eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 32px;
+      height: 1px;
+      background: var(--orange);
+    }
+
+    .hero h1 {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: clamp(3.5rem, 8vw, 6.5rem);
+      font-weight: 800;
+      line-height: 0.92;
+      letter-spacing: -0.01em;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero h1 em {
+      font-style: normal;
+      color: var(--orange);
+      display: block;
+    }
+
+    .hero-description {
+      max-width: 580px;
+      font-size: 1rem;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    /* ── Section ───────────────────────────────────────────────── */
+    .section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem 80px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-number {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-dim);
+      letter-spacing: 0.1em;
+    }
+
+    .section-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--cream);
+    }
+
+
+    /* ── pywalk page ───────────────────────────────────────────── */
+    .prose { max-width: 760px; color: var(--text-secondary); line-height: 1.75; }
+    .prose p { margin-bottom: 1rem; }
+    .prose strong { color: var(--text-primary); font-weight: 500; }
+    .steps { counter-reset: step; list-style: none; max-width: 760px; }
+    .steps li { counter-increment: step; position: relative; padding: 0 0 1.1rem 2.6rem; color: var(--text-secondary); }
+    .steps li::before { content: counter(step, decimal-leading-zero); position: absolute; left: 0; top: 0.1rem;
+      font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; color: var(--orange); letter-spacing: 0.08em; }
+    .rules { width: 100%; max-width: 860px; border-collapse: collapse; font-size: 0.9rem; margin: 0.5rem 0 1.5rem; }
+    .rules th, .rules td { text-align: left; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .rules th { font-family: 'IBM Plex Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-dim); font-weight: 400; }
+    .rules td { color: var(--text-secondary); }
+    .rules td.hl { color: var(--amber); }
+    .download-card { background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--orange);
+      padding: 1.6rem 1.8rem; max-width: 860px; margin-bottom: 1.5rem; }
+    .download-btn { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--black); background: var(--orange); padding: 0.75rem 1.3rem; text-decoration: none;
+      transition: background 0.2s; }
+    .download-btn:hover { background: var(--cream); }
+    .download-meta { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--text-dim); margin-top: 1rem; line-height: 1.8; }
+    .download-meta a, .prose a { color: var(--teal); }
+    code, .hash { font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; color: var(--cream-dim); }
+    .hash { word-break: break-all; }
+    pre { background: var(--surface-1); border: 1px solid var(--border); padding: 1rem 1.2rem; overflow-x: auto; max-width: 860px; margin: 0.5rem 0 1rem; }
+    pre code { white-space: pre; }
+    .limits { list-style: none; max-width: 760px; }
+    .limits li { padding: 0.35rem 0 0.35rem 1.4rem; position: relative; color: var(--text-secondary); }
+    .limits li::before { content: '—'; position: absolute; left: 0; color: var(--text-dim); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-brand {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      letter-spacing: 0.08em;
+    }
+
+    .footer-brand span {
+      color: var(--orange);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .footer-links a {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: var(--orange);
+    }
+
+    /* ── Scroll reveal ─────────────────────────────────────────── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+  </style>
+  <link rel="stylesheet" href="/css/mobile.css">
+  <script src="/js/nav.js" defer></script>
+</head>
+
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-brand" href="/">oste<span>bovik</span>.net</a>
+    <ul class="nav-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/az-104/identity-governance/">Identity</a></li>
+      <li><a href="/az-104/networking/">Networking</a></li>
+      <li><a href="/az-104/compute-storage/">Compute</a></li>
+      <li><a href="/az-104/infrastructure-as-code/">IaC</a></li>
+      <li><a href="/az-104/monitoring-security/">Monitoring</a></li>
+      <li><a href="/ai-foundry/">AI</a></li>
+      <li><a href="/resources/">Resources</a></li>
+      <li><a href="/resume/">Resume</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">Personal project · Python · v1.0</div>
+    <h1>pywalk<em>backup copier &amp; checker</em></h1>
+    <p class="hero-description">
+      A one-way nightly backup for Windows: it copies new and changed files from
+      one folder to another, then checks that the backup really has everything,
+      down to the content of each file. Written in Python while learning the
+      language, and running on my own files every night.
+    </p>
+  </section>
+
+  <!-- 01 DOWNLOAD -->
+  <section class="section">
+    <div class="section-header reveal">
+      <span class="section-number">01</span>
+      <h2 class="section-title">Download</h2>
+    </div>
+    <div class="download-card reveal">
+      <a class="download-btn" href="/pywalk/pywalk-v1.0.zip" download>↓ pywalk-v1.0.zip</a>
+      <div class="download-meta">
+        8.5 KB · four Python scripts, README and MIT license · Windows · Python 3.11 or newer<br>
+        SHA-256: <span class="hash">0e9bf192fb927fa9968f8ffb767ebea443d932d508257b8b9390fa1a5109e773</span><br>
+        <a href="https://github.com/geostebovik/geoste-portfolio/tree/main/pywalk" target="_blank">View the code on GitHub ↗</a>
+        · <a href="/pywalk/README.md" target="_blank">README (plain text) ↗</a>
+      </div>
+    </div>
+    <div class="prose reveal">
+      <p>To confirm the download arrived intact, compare its fingerprint with the one above in PowerShell:</p>
+    </div>
+    <pre class="reveal"><code>Get-FileHash .\pywalk-v1.0.zip -Algorithm SHA256</code></pre>
+    <div class="prose reveal">
+      <p>Shared as-is: it works for my files, but it has not been tested on anyone else's PC.
+        <strong>Read the README and try it on test folders first.</strong></p>
+    </div>
+  </section>
+
+  <!-- 02 WHAT IT DOES -->
+  <section class="section">
+    <div class="section-header reveal">
+      <span class="section-number">02</span>
+      <h2 class="section-title">What it does</h2>
+    </div>
+    <ol class="steps reveal">
+      <li><strong>Copy.</strong> Files Backup doesn't have are copied from Source; changed files are replaced by the rules below.</li>
+      <li><strong>Check.</strong> Every file is compared by name, size and SHA-256 fingerprint, so a one-letter change is caught even when the size doesn't move.</li>
+      <li><strong>Report.</strong> A summary on screen, one log line per file copied or found different, and an exit code Task Scheduler shows as <code>(0x0)</code> or <code>(0x1)</code>.</li>
+    </ol>
+    <table class="rules reveal">
+      <tr><th>Size</th><th>Content</th><th>Changed more recently</th><th>Result</th></tr>
+      <tr><td>different</td><td>—</td><td>—</td><td>copied from Source</td></tr>
+      <tr><td>same</td><td>different</td><td>Source</td><td>copied (an ordinary edit)</td></tr>
+      <tr><td>same</td><td>different</td><td>Backup, or same time</td><td class="hl">not copied: logged for review, check fails</td></tr>
+      <tr><td>same</td><td>same</td><td>—</td><td>nothing to do</td></tr>
+    </table>
+    <div class="prose reveal">
+      <p>The third row is the point of the design: if a file's content changes without a newer date in Source,
+        the Source copy may be damaged, and overwriting the backup would destroy the good copy.
+        A marker file, <code>PYWALK_BACKUP.txt</code>, must sit in the backup folder and not in the source,
+        so swapping the two folders by mistake makes the copy refuse to run.</p>
+    </div>
+  </section>
+
+  <!-- 03 LIMITS -->
+  <section class="section">
+    <div class="section-header reveal">
+      <span class="section-number">03</span>
+      <h2 class="section-title">What it doesn't do</h2>
+    </div>
+    <ul class="limits reveal">
+      <li>It never deletes: files removed from Source stay in Backup and are reported as extra.</li>
+      <li>It keeps no old versions: a replaced backup file is gone.</li>
+      <li>It copies one way only, and only files (not empty folders).</li>
+      <li>A file it can't read stops that night's run with an error.</li>
+      <li>Restoring from the backup has not been tested.</li>
+    </ul>
+  </section>
+
+  <!-- 04 HOW IT WAS BUILT -->
+  <section class="section">
+    <div class="section-header reveal">
+      <span class="section-number">04</span>
+      <h2 class="section-title">How it was built</h2>
+    </div>
+    <div class="prose reveal">
+      <p>pywalk started as a script that walked one folder and listed its largest files.
+        Over twelve lessons, October to December 2026, it grew into the backup job that now
+        copies and checks about 47,000 files (2 GB) every night in about a minute:
+        dictionaries and sets for the comparison, logging and exit codes for unattended runs,
+        Task Scheduler, a module shared by three scripts, docstrings, and SHA-256 fingerprints.</p>
+      <p><strong>Credits.</strong> The code is mine, written with Claude (Anthropic's AI) as tutor
+        and code reviewer. Two pieces are Claude's, written at my request: the same-size
+        "which copy is newer" rule and the line that puts the log next to the scripts. Claude also
+        suggested some names and docstring wording, and wrote the README and this page.</p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">oste<span>bovik</span>.net · Personal projects · pywalk</div>
+    <ul class="footer-links">
+      <li><a href="/">Home</a></li>
+      <li><a href="https://github.com/geostebovik/geoste-portfolio" target="_blank">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/gerard-ostebovik-b5924b15b" target="_blank">LinkedIn</a></li>
+    </ul>
+  </footer>
+
+  <script>
+    // ── Scroll reveal ──────────────────────────────────────────────
+    const observer = new IntersectionObserver(
+      entries => entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+      }),
+      { threshold: 0.08 }
+    );
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+
+</html>
