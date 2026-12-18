@@ -1,0 +1,253 @@
+// app.js - draws the board, takes input, pencil marks, undo, new game, saving.
+// Uses rowOf, colOf, sameGroup, findConflicts and generate from solver.js, loaded first.
+
+const SAVE_KEY = "sudoku-v1";
+const MAX_UNDO = 500;
+
+const boardEl = document.getElementById("board");
+const padEl = document.getElementById("pad");
+const messageEl = document.getElementById("message");
+const undoBtn = document.getElementById("undo");
+const pencilBtn = document.getElementById("pencil");
+const newBtn = document.getElementById("new");
+
+// The game. Each is an array of 81, in board order.
+let puzzle = [];   // the puzzle's own digits (0 = empty); these can't be changed
+let grid = [];     // the digits on the board now, puzzle digits included
+let marks = [];    // pencil marks: bit d is set when digit d is marked (e.g. 1 and 3 -> 0b1010)
+let history = [];  // earlier states, for undo: { grid, marks }
+
+let selected = -1;     // the selected cell, -1 for none
+let pencil = false;    // true while the Pencil button is on
+const cells = [];      // the 81 cell elements
+
+
+// Build the 81 cell elements once.
+function buildBoard() {
+    for (let i = 0; i < 81; i++) {
+        const cell = document.createElement("div");
+        cell.className = "cell";
+        cell.setAttribute("role", "gridcell");
+        const r = rowOf(i);
+        const c = colOf(i);
+        if (c === 2 || c === 5) cell.classList.add("box-right");
+        if (r === 2 || r === 5) cell.classList.add("box-bottom");
+        if (c === 8) cell.classList.add("last-col");
+        if (r === 8) cell.classList.add("last-row");
+        cell.addEventListener("click", () => select(i));
+        boardEl.appendChild(cell);
+        cells.push(cell);
+    }
+}
+
+
+// Show a cell's pencil marks as a small 3 x 3 grid of digits.
+function drawMarks(cell, bits) {
+    cell.textContent = "";
+    const box = document.createElement("div");
+    box.className = "marks";
+    for (let d = 1; d <= 9; d++) {
+        const span = document.createElement("span");
+        span.textContent = bits & (1 << d) ? String(d) : "";
+        box.appendChild(span);
+    }
+    cell.appendChild(box);
+}
+
+
+// Redraw everything from the game state.
+function render() {
+    const conflicts = new Set(findConflicts(grid));
+    const selectedDigit = selected >= 0 ? grid[selected] : 0;
+    for (let i = 0; i < 81; i++) {
+        const cell = cells[i];
+        if (grid[i] !== 0) {
+            cell.textContent = String(grid[i]);
+        } else if (marks[i] !== 0) {
+            drawMarks(cell, marks[i]);
+        } else {
+            cell.textContent = "";
+        }
+        cell.classList.toggle("given", puzzle[i] !== 0);
+        cell.classList.toggle("selected", i === selected);
+        cell.classList.toggle("same", selectedDigit !== 0 && grid[i] === selectedDigit);
+        cell.classList.toggle("conflict", conflicts.has(i));
+    }
+    const solved = !grid.includes(0) && conflicts.size === 0;
+    messageEl.textContent = solved ? "Solved!" : "";
+    undoBtn.disabled = history.length === 0;
+    pencilBtn.setAttribute("aria-pressed", String(pencil));
+    pencilBtn.classList.toggle("on", pencil);
+}
+
+
+// Remember the current state, so the change about to happen can be undone.
+function snapshot() {
+    history.push({ grid: grid.slice(), marks: marks.slice() });
+    if (history.length > MAX_UNDO) {
+        history.shift();
+    }
+}
+
+
+function undo() {
+    const last = history.pop();
+    if (last) {
+        grid = last.grid;
+        marks = last.marks;
+        save();
+        render();
+    }
+}
+
+
+function select(i) {
+    selected = i;
+    render();
+}
+
+
+// A pad tap: digit 1-9, or 0 for Erase.
+function enter(digit) {
+    if (selected < 0 || puzzle[selected] !== 0) {
+        return;  // nothing selected, or a puzzle digit
+    }
+    const i = selected;
+    const before = grid[i] + "," + marks[i];
+    const peerMarksBefore = marks.join();
+    snapshot();
+
+    if (digit === 0) {
+        // Erase: the digit first; if there is none, the pencil marks.
+        if (grid[i] !== 0) {
+            grid[i] = 0;
+        } else {
+            marks[i] = 0;
+        }
+    } else if (pencil) {
+        if (grid[i] === 0) {
+            marks[i] = marks[i] ^ (1 << digit);  // flip that one mark
+        }
+    } else if (grid[i] === digit) {
+        grid[i] = 0;  // tapping the same digit again takes it out
+    } else {
+        grid[i] = digit;
+        // Clear this digit's pencil marks from the cell's row, column and box.
+        for (let j = 0; j < 81; j++) {
+            if (sameGroup(i, j)) {
+                marks[j] = marks[j] & ~(1 << digit);
+            }
+        }
+    }
+
+    if (grid[i] + "," + marks[i] === before && marks.join() === peerMarksBefore) {
+        history.pop();  // nothing changed: don't keep an empty undo step
+        return;
+    }
+    save();
+    render();
+}
+
+
+function togglePencil() {
+    pencil = !pencil;
+    render();
+}
+
+
+// Start a new puzzle. Asks first if a game is under way.
+function newGame() {
+    const playing = grid.some((d, i) => d !== 0 && puzzle[i] === 0) || marks.some(m => m !== 0);
+    const solved = !grid.includes(0) && findConflicts(grid).length === 0;
+    if (playing && !solved && !confirm("Start a new puzzle? This one will be lost.")) {
+        return;
+    }
+    messageEl.textContent = "New puzzle…";
+    newBtn.disabled = true;
+    // Let the browser show the message before the (short) work of generating.
+    setTimeout(() => {
+        puzzle = generate().puzzle;
+        grid = puzzle.slice();
+        marks = new Array(81).fill(0);
+        history = [];
+        selected = -1;
+        newBtn.disabled = false;
+        save();
+        render();
+    }, 30);
+}
+
+
+// Keep the game on the phone, so closing the app or reloading loses nothing.
+function save() {
+    try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({ puzzle, grid, marks, history }));
+    } catch (e) {
+        // Storage full or blocked (some private modes): play on without saving.
+    }
+}
+
+
+// Load the saved game. Returns false if there is none or it looks wrong.
+function load() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (saved && saved.puzzle.length === 81 && saved.grid.length === 81 && saved.marks.length === 81) {
+            puzzle = saved.puzzle;
+            grid = saved.grid;
+            marks = saved.marks;
+            history = Array.isArray(saved.history) ? saved.history : [];
+            return true;
+        }
+    } catch (e) {
+        // Missing or damaged: fall through and start a new game.
+    }
+    return false;
+}
+
+
+padEl.addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (button) {
+        enter(Number(button.dataset.digit));
+    }
+});
+undoBtn.addEventListener("click", undo);
+pencilBtn.addEventListener("click", togglePencil);
+newBtn.addEventListener("click", newGame);
+
+
+// Keyboard, for a computer: digits, Backspace/Delete, arrows, P = pencil, Ctrl+Z = undo.
+document.addEventListener("keydown", event => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
+        undo();
+        event.preventDefault();
+    } else if (event.key >= "1" && event.key <= "9") {
+        enter(Number(event.key));
+    } else if (event.key === "Backspace" || event.key === "Delete" || event.key === "0") {
+        enter(0);
+    } else if (event.key.toLowerCase() === "p") {
+        togglePencil();
+    } else if (event.key.startsWith("Arrow")) {
+        let r = selected < 0 ? 0 : rowOf(selected);
+        let c = selected < 0 ? 0 : colOf(selected);
+        if (event.key === "ArrowUp") r = (r + 8) % 9;
+        if (event.key === "ArrowDown") r = (r + 1) % 9;
+        if (event.key === "ArrowLeft") c = (c + 8) % 9;
+        if (event.key === "ArrowRight") c = (c + 1) % 9;
+        select(r * 9 + c);
+        event.preventDefault();
+    }
+});
+
+
+buildBoard();
+if (load()) {
+    render();
+} else {
+    puzzle = generate().puzzle;
+    grid = puzzle.slice();
+    marks = new Array(81).fill(0);
+    save();
+    render();
+}

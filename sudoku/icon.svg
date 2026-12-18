@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#1f5fbf"/>
+  <rect x="96" y="96" width="320" height="320" rx="28" fill="#ffffff"/>
+  <path d="M203 112V400M309 112V400M112 203H400M112 309H400" stroke="#1f5fbf" stroke-width="8" stroke-linecap="round"/>
+  <g font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="78" font-weight="700" text-anchor="middle" fill="#1a1a1a">
+    <text x="150" y="178">5</text>
+    <text x="362" y="178">3</text>
+    <text x="256" y="284">7</text>
+    <text x="150" y="390">9</text>
+  </g>
+  <text x="362" y="390" font-family="Segoe UI, Roboto, Helvetica, Arial, sans-serif" font-size="78" font-weight="700" text-anchor="middle" fill="#1f5fbf">1</text>
+</svg>

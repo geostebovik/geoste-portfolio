@@ -1,0 +1,194 @@
+/* Colours live in variables, so dark mode only swaps the values. */
+:root {
+    --bg: #ffffff;
+    --text: #1a1a1a;
+    --given: #1a1a1a;
+    --entered: #1f5fbf;
+    --mark: #5a6270;
+    --line-thin: #c4c4c4;
+    --line-thick: #333333;
+    --selected: #bcd6ff;
+    --same: #e2ecfb;
+    --conflict-bg: #ffd6d6;
+    --conflict-text: #c62828;
+    --pad-bg: #eef1f5;
+    --pad-text: #1a1a1a;
+    --solved: #2e7d32;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #121212;
+        --text: #e6e6e6;
+        --given: #e6e6e6;
+        --entered: #7fb0ff;
+        --mark: #a0a8b4;
+        --line-thin: #3a3a3a;
+        --line-thick: #9a9a9a;
+        --selected: #2c4a78;
+        --same: #1e2c42;
+        --conflict-bg: #5a1f1f;
+        --conflict-text: #ff8a80;
+        --pad-bg: #26292e;
+        --pad-text: #e6e6e6;
+        --solved: #81c784;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;  /* no double-tap zoom delay on phones */
+}
+
+main {
+    width: min(100vw - 16px, 480px);
+    margin: 0 auto;
+    padding: 8px 0 24px;
+}
+
+h1 {
+    font-size: 1.3rem;
+    margin: 4px 0 10px;
+    text-align: center;
+}
+
+/* The board: a 9 x 9 grid that stays square. */
+#board {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    aspect-ratio: 1;
+    border: 2px solid var(--line-thick);
+    user-select: none;
+}
+
+.cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-right: 1px solid var(--line-thin);
+    border-bottom: 1px solid var(--line-thin);
+    font-size: min(6.5vw, 30px);
+    color: var(--entered);
+    cursor: pointer;
+}
+
+/* Thick lines between the 3 x 3 boxes. */
+.cell.box-right {
+    border-right: 2px solid var(--line-thick);
+}
+.cell.box-bottom {
+    border-bottom: 2px solid var(--line-thick);
+}
+.cell.last-col {
+    border-right: none;
+}
+.cell.last-row {
+    border-bottom: none;
+}
+
+.cell.given {
+    color: var(--given);
+    font-weight: 600;
+}
+.cell.same {
+    background: var(--same);
+}
+.cell.selected {
+    background: var(--selected);
+}
+.cell.conflict {
+    background: var(--conflict-bg);
+    color: var(--conflict-text);
+}
+.cell.selected.conflict {
+    outline: 3px solid var(--entered);
+    outline-offset: -3px;
+}
+
+#message {
+    min-height: 1.5em;
+    margin: 10px 0;
+    text-align: center;
+    font-weight: 600;
+    color: var(--solved);
+}
+
+/* Pencil marks: a small 3 x 3 grid of digits inside an empty cell. */
+.marks {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    width: 100%;
+    height: 100%;
+    padding: 1px;
+}
+.marks span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: min(3.2vw, 14px);
+    line-height: 1;
+    color: var(--mark);
+}
+
+/* Undo, Pencil and New game, above the number pad. */
+#controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+#controls button {
+    height: 44px;
+    font-size: 1rem;
+}
+
+#controls button.on {
+    background: var(--entered);
+    color: var(--bg);
+}
+
+button:disabled {
+    opacity: 0.4;
+}
+
+/* The number pad: 1-9 in one row of five and one of four, plus Erase. */
+#pad {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+}
+
+#pad button {
+    height: 56px;
+    font-size: 1.5rem;
+}
+
+#pad button,
+#controls button {
+    border: none;
+    border-radius: 10px;
+    background: var(--pad-bg);
+    color: var(--pad-text);
+    font-family: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+#pad button:active,
+#controls button:active {
+    background: var(--selected);
+}
+
+#pad .erase {
+    font-size: 1rem;
+}

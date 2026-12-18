@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)">
+    <title>Sudoku</title>
+    <!-- Home-screen install: the manifest for Android, the apple-* lines for iPhone. -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Sudoku">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main>
+        <h1>Sudoku</h1>
+        <div id="board" role="grid" aria-label="Sudoku board"></div>
+        <p id="message" aria-live="polite"></p>
+        <div id="controls">
+            <button id="undo">Undo</button>
+            <button id="pencil" aria-pressed="false">Pencil</button>
+            <button id="new">New game</button>
+        </div>
+        <div id="pad">
+            <button data-digit="1">1</button>
+            <button data-digit="2">2</button>
+            <button data-digit="3">3</button>
+            <button data-digit="4">4</button>
+            <button data-digit="5">5</button>
+            <button data-digit="6">6</button>
+            <button data-digit="7">7</button>
+            <button data-digit="8">8</button>
+            <button data-digit="9">9</button>
+            <button data-digit="0" class="erase" aria-label="Erase">Erase</button>
+        </div>
+    </main>
+    <script src="solver.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
