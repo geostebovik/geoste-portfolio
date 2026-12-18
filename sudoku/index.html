@@ -18,7 +18,10 @@
 </head>
 <body>
     <main>
-        <h1>Sudoku</h1>
+        <header>
+            <h1>Sudoku</h1>
+            <button id="install" hidden>Install</button>
+        </header>
         <div id="board" role="grid" aria-label="Sudoku board"></div>
         <p id="message" aria-live="polite"></p>
         <div id="controls">
@@ -39,6 +42,28 @@
             <button data-digit="0" class="erase" aria-label="Erase">Erase</button>
         </div>
     </main>
+    <!-- Install steps, for browsers that can't install with one tap (iPhone, Firefox). -->
+    <dialog id="install-help" aria-labelledby="install-title">
+        <h2 id="install-title">Add Sudoku to your home screen</h2>
+        <div class="steps-ios">
+            <ol>
+                <li>Tap the <strong>Share</strong> button (the square with an arrow pointing up).</li>
+                <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+                <li>Tap <strong>Add</strong>.</li>
+            </ol>
+        </div>
+        <div class="steps-other">
+            <ol>
+                <li>Open the browser menu (<strong>⋮</strong> or <strong>☰</strong>).</li>
+                <li>Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+            </ol>
+            <p>On a computer, Chrome and Edge show an install icon in the address bar.</p>
+        </div>
+        <p>It then opens full screen, like an app, and keeps your game.</p>
+        <form method="dialog">
+            <button>Close</button>
+        </form>
+    </dialog>
     <script src="solver.js"></script>
     <script src="app.js"></script>
 </body>

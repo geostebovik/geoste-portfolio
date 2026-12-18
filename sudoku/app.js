@@ -219,6 +219,9 @@ newBtn.addEventListener("click", newGame);
 
 // Keyboard, for a computer: digits, Backspace/Delete, arrows, P = pencil, Ctrl+Z = undo.
 document.addEventListener("keydown", event => {
+    if (document.getElementById("install-help").open) {
+        return;  // the install panel is showing: leave the board alone
+    }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
         undo();
         event.preventDefault();
@@ -238,6 +241,49 @@ document.addEventListener("keydown", event => {
         select(r * 9 + c);
         event.preventDefault();
     }
+});
+
+
+// --- Install button ---------------------------------------------------------
+// Chrome and Edge (Android included) hand the page a "beforeinstallprompt"
+// event: keeping it lets the Install button open the browser's own install
+// dialog. iPhone and Firefox have no such event, so the button shows steps.
+const installBtn = document.getElementById("install");
+const installHelp = document.getElementById("install-help");
+let installPrompt = null;
+
+const installed = window.matchMedia("(display-mode: standalone)").matches
+    || window.navigator.standalone === true;  // iPhone's own flag
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);  // iPad in desktop mode
+
+if (!installed) {
+    installBtn.hidden = false;
+    installHelp.classList.toggle("ios", isIOS);
+}
+
+window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();  // no browser banner; our button offers it instead
+    installPrompt = event;
+});
+
+window.addEventListener("appinstalled", () => {
+    installBtn.hidden = true;
+    installPrompt = null;
+});
+
+installBtn.addEventListener("click", async () => {
+    if (installPrompt) {
+        try {
+            await installPrompt.prompt();  // a refusal arrives here, so wait for it
+            await installPrompt.userChoice;
+            installPrompt = null;  // each event can be used once
+            return;
+        } catch (e) {
+            // The browser refused (e.g. not a real tap): show the steps instead.
+        }
+    }
+    installHelp.showModal();
 });
 
 
