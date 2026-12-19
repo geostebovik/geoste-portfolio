@@ -11,6 +11,8 @@
     --same: #e2ecfb;
     --conflict-bg: #ffd6d6;
     --conflict-text: #c62828;
+    --wrong-bg: #ffe7b3;
+    --wrong-text: #9a5200;
     --pad-bg: #eef1f5;
     --pad-text: #1a1a1a;
     --solved: #2e7d32;
@@ -29,6 +31,8 @@
         --same: #1e2c42;
         --conflict-bg: #5a1f1f;
         --conflict-text: #ff8a80;
+        --wrong-bg: #5a3d0a;
+        --wrong-text: #ffc266;
         --pad-bg: #26292e;
         --pad-text: #e6e6e6;
         --solved: #81c784;
@@ -182,7 +186,14 @@ dialog:not(.ios) .steps-ios {
     background: var(--conflict-bg);
     color: var(--conflict-text);
 }
-.cell.selected.conflict {
+/* Check: a wrong digit, in amber so it reads apart from a red clash.
+   Comes after .conflict, so a digit that is both shows as wrong. */
+.cell.wrong {
+    background: var(--wrong-bg);
+    color: var(--wrong-text);
+}
+.cell.selected.conflict,
+.cell.selected.wrong {
     outline: 3px solid var(--entered);
     outline-offset: -3px;
 }
@@ -193,6 +204,9 @@ dialog:not(.ios) .steps-ios {
     text-align: center;
     font-weight: 600;
     color: var(--solved);
+}
+#message.bad {
+    color: var(--wrong-text);
 }
 
 /* Pencil marks: a small 3 x 3 grid of digits inside an empty cell. */
@@ -213,17 +227,19 @@ dialog:not(.ios) .steps-ios {
     color: var(--mark);
 }
 
-/* Undo, Pencil and New game, above the number pad. */
+/* Undo, Pencil, Check and New, above the number pad. */
 #controls {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 8px;
     margin-bottom: 8px;
 }
 
 #controls button {
     height: 44px;
+    padding: 0 4px;
     font-size: 1rem;
+    white-space: nowrap;
 }
 
 #controls button.on {

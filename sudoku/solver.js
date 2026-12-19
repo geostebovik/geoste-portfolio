@@ -175,6 +175,45 @@ function countSolutions(grid, limit) {
 }
 
 
+// The board's solution as a new array, or null if it has none (or clashes).
+// Same fewest-choices search as countSolutions, so it stays fast on hard
+// puzzles; the plain solve above can take seconds on some.
+function solution(grid) {
+    if (findConflicts(grid).length > 0) {
+        return null;  // clashing digits: the search would never finish
+    }
+    const work = grid.slice();
+    function fill() {
+        let i = -1;
+        let choices = null;
+        for (let j = 0; j < 81; j++) {
+            if (work[j] === 0) {
+                const fit = candidates(work, j);
+                if (choices === null || fit.length < choices.length) {
+                    i = j;
+                    choices = fit;
+                    if (fit.length <= 1) {
+                        break;
+                    }
+                }
+            }
+        }
+        if (i === -1) {
+            return true;  // no empty cell left: solved
+        }
+        for (const digit of choices) {
+            work[i] = digit;
+            if (fill()) {
+                return true;
+            }
+        }
+        work[i] = 0;
+        return false;
+    }
+    return fill() ? work : null;
+}
+
+
 // Return a copy of list in random order (Fisher-Yates shuffle).
 function shuffled(list) {
     const copy = list.slice();
@@ -228,5 +267,5 @@ function generate() {
 // Lets Node load this file for tests (require("./solver.js")).
 // A browser has no "module", so it skips this line.
 if (typeof module !== "undefined") {
-    module.exports = { PUZZLE, parse, rowOf, colOf, boxOf, show, sameGroup, canPlace, candidates, findConflicts, solve, countSolutions, shuffled, fillRandom, generate };
+    module.exports = { PUZZLE, parse, rowOf, colOf, boxOf, show, sameGroup, canPlace, candidates, findConflicts, solve, countSolutions, solution, shuffled, fillRandom, generate };
 }

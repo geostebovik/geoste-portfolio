@@ -1,5 +1,5 @@
-// app.js - draws the board, takes input, pencil marks, undo, new game, saving.
-// Uses rowOf, colOf, sameGroup, findConflicts and generate from solver.js, loaded first.
+// app.js - draws the board, takes input, pencil marks, undo, check, new game, saving.
+// Uses rowOf, colOf, sameGroup, findConflicts, solution and generate from solver.js, loaded first.
 
 const SAVE_KEY = "sudoku-v1";
 const MAX_UNDO = 500;
@@ -10,6 +10,7 @@ const messageEl = document.getElementById("message");
 const undoBtn = document.getElementById("undo");
 const pencilBtn = document.getElementById("pencil");
 const newBtn = document.getElementById("new");
+const checkBtn = document.getElementById("check");
 
 // The game. Each is an array of 81, in board order.
 let puzzle = [];   // the puzzle's own digits (0 = empty); these can't be changed
@@ -20,6 +21,13 @@ let history = [];  // earlier states, for undo: { grid, marks }
 let selected = -1;     // the selected cell, -1 for none
 let pencil = false;    // true while the Pencil button is on
 const cells = [];      // the 81 cell elements
+
+// Check: the cells found wrong at the last Check, and its message.
+// Both clear at the next change to the board, so a mark never goes stale.
+let wrong = new Set();
+let checkNote = "";
+let answer = null;     // the puzzle's solution, worked out at the first Check
+let answerOf = "";     // which puzzle that answer belongs to
 
 
 // Build the 81 cell elements once.
@@ -72,9 +80,11 @@ function render() {
         cell.classList.toggle("selected", i === selected);
         cell.classList.toggle("same", selectedDigit !== 0 && grid[i] === selectedDigit);
         cell.classList.toggle("conflict", conflicts.has(i));
+        cell.classList.toggle("wrong", wrong.has(i));
     }
     const solved = !grid.includes(0) && conflicts.size === 0;
-    messageEl.textContent = solved ? "Solved!" : "";
+    messageEl.textContent = solved ? "Solved!" : checkNote;
+    messageEl.classList.toggle("bad", !solved && wrong.size > 0);
     undoBtn.disabled = history.length === 0;
     pencilBtn.setAttribute("aria-pressed", String(pencil));
     pencilBtn.classList.toggle("on", pencil);
@@ -90,9 +100,40 @@ function snapshot() {
 }
 
 
+// Forget the last Check's marks and message (the board is about to change).
+function clearCheck() {
+    wrong = new Set();
+    checkNote = "";
+}
+
+
+// Mark every entered digit that differs from the solution. A puzzle has
+// exactly one solution, so solving it again gives the answer the game expects.
+function check() {
+    const key = puzzle.join("");
+    if (answerOf !== key) {
+        answer = solution(puzzle);
+        answerOf = key;
+    }
+    wrong = new Set();
+    if (!answer) {
+        checkNote = "Can't check this puzzle.";
+    } else {
+        for (let i = 0; i < 81; i++) {
+            if (puzzle[i] === 0 && grid[i] !== 0 && grid[i] !== answer[i]) {
+                wrong.add(i);
+            }
+        }
+        checkNote = wrong.size + " wrong.";
+    }
+    render();
+}
+
+
 function undo() {
     const last = history.pop();
     if (last) {
+        clearCheck();
         grid = last.grid;
         marks = last.marks;
         save();
@@ -144,6 +185,7 @@ function enter(digit) {
         history.pop();  // nothing changed: don't keep an empty undo step
         return;
     }
+    clearCheck();
     save();
     render();
 }
@@ -171,6 +213,7 @@ function newGame() {
         marks = new Array(81).fill(0);
         history = [];
         selected = -1;
+        clearCheck();
         newBtn.disabled = false;
         save();
         render();
@@ -214,10 +257,11 @@ padEl.addEventListener("click", event => {
 });
 undoBtn.addEventListener("click", undo);
 pencilBtn.addEventListener("click", togglePencil);
+checkBtn.addEventListener("click", check);
 newBtn.addEventListener("click", newGame);
 
 
-// Keyboard, for a computer: digits, Backspace/Delete, arrows, P = pencil, Ctrl+Z = undo.
+// Keyboard, for a computer: digits, Backspace/Delete, arrows, P = pencil, C = check, Ctrl+Z = undo.
 document.addEventListener("keydown", event => {
     if (document.getElementById("install-help").open) {
         return;  // the install panel is showing: leave the board alone
@@ -231,6 +275,8 @@ document.addEventListener("keydown", event => {
         enter(0);
     } else if (event.key.toLowerCase() === "p") {
         togglePencil();
+    } else if (event.key.toLowerCase() === "c" && !event.ctrlKey && !event.metaKey) {
+        check();
     } else if (event.key.startsWith("Arrow")) {
         let r = selected < 0 ? 0 : rowOf(selected);
         let c = selected < 0 ? 0 : colOf(selected);
