@@ -1,5 +1,5 @@
 // app.js - draws the board, takes input, pencil marks, undo, check, new game, saving.
-// Uses rowOf, colOf, sameGroup, findConflicts, solution and generate from solver.js, loaded first.
+// Uses rowOf, colOf, sameGroup, candidates, findConflicts, solution and generate from solver.js, loaded first.
 
 const SAVE_KEY = "sudoku-v1";
 const MAX_UNDO = 500;
@@ -22,11 +22,11 @@ let selected = -1;     // the selected cell, -1 for none
 let pencil = false;    // true while the Pencil button is on
 const cells = [];      // the 81 cell elements
 
-// Check: the cells found wrong at the last Check, and its message.
+// Help: the cells found wrong at the last tap, and its message.
 // Both clear at the next change to the board, so a mark never goes stale.
 let wrong = new Set();
 let checkNote = "";
-let answer = null;     // the puzzle's solution, worked out at the first Check
+let answer = null;     // the puzzle's solution, worked out at the first Help tap
 let answerOf = "";     // which puzzle that answer belongs to
 
 
@@ -100,15 +100,17 @@ function snapshot() {
 }
 
 
-// Forget the last Check's marks and message (the board is about to change).
+// Forget the last Help tap's marks and message (the board is about to change).
 function clearCheck() {
     wrong = new Set();
     checkNote = "";
 }
 
 
-// Mark every entered digit that differs from the solution. A puzzle has
-// exactly one solution, so solving it again gives the answer the game expects.
+// The Help button. With wrong digits on the board, mark them (amber).
+// With none, place one correct digit as a hint. It never shows anything
+// before it is tapped, so the button can't give a mistake away.
+// A puzzle has exactly one solution, so solving it again gives the answer.
 function check() {
     const key = puzzle.join("");
     if (answerOf !== key) {
@@ -124,8 +126,42 @@ function check() {
                 wrong.add(i);
             }
         }
-        checkNote = wrong.size + " wrong.";
+        if (wrong.size > 0) {
+            checkNote = wrong.size + " wrong.";
+        } else if (grid.includes(0)) {
+            hint();
+            return;
+        }
     }
+    render();
+}
+
+
+// Place one correct digit, as if entered: it can be undone, and it clears
+// that digit's pencil marks nearby. Chooses an empty cell with the fewest
+// digits that fit (often only one), so the hint is one that could be worked
+// out from the board; ties are broken at random.
+function hint() {
+    let best = [];
+    let fewest = 10;
+    for (let i = 0; i < 81; i++) {
+        if (grid[i] === 0) {
+            const n = candidates(grid, i).length;
+            if (n < fewest) {
+                fewest = n;
+                best = [i];
+            } else if (n === fewest) {
+                best.push(i);
+            }
+        }
+    }
+    const i = best[Math.floor(Math.random() * best.length)];
+    const pencilWas = pencil;
+    pencil = false;   // place a digit, not a mark
+    selected = i;     // the blue selection shows where the hint went
+    enter(answer[i]);
+    pencil = pencilWas;
+    checkNote = "Hint.";
     render();
 }
 
@@ -261,7 +297,7 @@ checkBtn.addEventListener("click", check);
 newBtn.addEventListener("click", newGame);
 
 
-// Keyboard, for a computer: digits, Backspace/Delete, arrows, P = pencil, C = check, Ctrl+Z = undo.
+// Keyboard, for a computer: digits, Backspace/Delete, arrows, P = pencil, C = help, Ctrl+Z = undo.
 document.addEventListener("keydown", event => {
     if (document.getElementById("install-help").open) {
         return;  // the install panel is showing: leave the board alone

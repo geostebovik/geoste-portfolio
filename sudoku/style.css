@@ -186,7 +186,7 @@ dialog:not(.ios) .steps-ios {
     background: var(--conflict-bg);
     color: var(--conflict-text);
 }
-/* Check: a wrong digit, in amber so it reads apart from a red clash.
+/* Help: a wrong digit, in amber so it reads apart from a red clash.
    Comes after .conflict, so a digit that is both shows as wrong. */
 .cell.wrong {
     background: var(--wrong-bg);
@@ -227,7 +227,7 @@ dialog:not(.ios) .steps-ios {
     color: var(--mark);
 }
 
-/* Undo, Pencil, Check and New, above the number pad. */
+/* Undo, Pencil, Help and New, above the number pad. */
 #controls {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
