@@ -11,6 +11,7 @@ const undoBtn = document.getElementById("undo");
 const pencilBtn = document.getElementById("pencil");
 const newBtn = document.getElementById("new");
 const checkBtn = document.getElementById("check");
+const newDialog = document.getElementById("new-game");
 
 // The game. Each is an array of 81, in board order.
 let puzzle = [];   // the puzzle's own digits (0 = empty); these can't be changed
@@ -259,18 +260,32 @@ function togglePencil() {
 }
 
 
-// Start a new puzzle. Asks first if a game is under way.
-function newGame() {
+// The New button: a panel offers Quick or Normal (and Cancel). It also
+// warns when a game under way would be lost.
+function askNewGame() {
     const playing = grid.some((d, i) => d !== 0 && puzzle[i] === 0) || marks.some(m => m !== 0);
     const solved = !grid.includes(0) && findConflicts(grid).length === 0;
-    if (playing && !solved && !confirm("Start a new puzzle? This one will be lost.")) {
-        return;
+    document.getElementById("new-lost").hidden = !(playing && !solved);
+    newDialog.returnValue = "";
+    newDialog.showModal();
+}
+
+newDialog.addEventListener("close", () => {
+    if (newDialog.returnValue === "quick" || newDialog.returnValue === "normal") {
+        newGame(newDialog.returnValue === "quick");
     }
+});
+
+
+// Start a new puzzle. Quick adds two of each digit as givens, checked to
+// need only easy steps, for a short game.
+function newGame(quick) {
     messageEl.textContent = "New puzzle…";
     newBtn.disabled = true;
     // Let the browser show the message before the (short) work of generating.
     setTimeout(() => {
-        puzzle = generate().puzzle;
+        const made = generate();
+        puzzle = quick ? makeQuick(made.puzzle, made.solution) : made.puzzle;
         grid = puzzle.slice();
         marks = new Array(81).fill(0);
         history = [];
@@ -320,13 +335,13 @@ padEl.addEventListener("click", event => {
 undoBtn.addEventListener("click", undo);
 pencilBtn.addEventListener("click", togglePencil);
 checkBtn.addEventListener("click", check);
-newBtn.addEventListener("click", newGame);
+newBtn.addEventListener("click", askNewGame);
 
 
 // Keyboard, for a computer: digits, Backspace/Delete, arrows, P = pencil, C = help, Ctrl+Z = undo.
 document.addEventListener("keydown", event => {
-    if (document.getElementById("install-help").open) {
-        return;  // the install panel is showing: leave the board alone
+    if (document.querySelector("dialog[open]")) {
+        return;  // a panel is showing: leave the board alone
     }
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
         undo();

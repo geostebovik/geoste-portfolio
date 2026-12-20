@@ -65,6 +65,18 @@
             <button>Close</button>
         </form>
     </dialog>
+    <!-- New puzzle: Quick (a short game) or Normal. -->
+    <dialog id="new-game" aria-labelledby="new-title">
+        <h2 id="new-title">New puzzle</h2>
+        <p id="new-lost">This game will be lost.</p>
+        <form method="dialog">
+            <div class="choices">
+                <button value="quick">Quick</button>
+                <button value="normal">Normal</button>
+            </div>
+            <button value="">Cancel</button>
+        </form>
+    </dialog>
     <script src="solver.js"></script>
     <script src="app.js"></script>
 </body>

@@ -264,8 +264,73 @@ function generate() {
 }
 
 
+// The 27 groups (9 rows, 9 columns, 9 boxes), each a list of 9 cell numbers.
+const GROUPS = [];
+for (let k = 0; k < 9; k++) {
+    GROUPS.push([...Array(81).keys()].filter(i => rowOf(i) === k));
+    GROUPS.push([...Array(81).keys()].filter(i => colOf(i) === k));
+    GROUPS.push([...Array(81).keys()].filter(i => boxOf(i) === k));
+}
+
+
+// Can the puzzle be finished with the two easy steps alone, never getting stuck?
+//   - a cell where only one digit fits;
+//   - a row, column or box where a digit has only one place left.
+function easySteps(grid) {
+    const g = grid.slice();
+    let progress = true;
+    while (progress) {
+        progress = false;
+        for (let i = 0; i < 81; i++) {
+            if (g[i] === 0) {
+                const fit = candidates(g, i);
+                if (fit.length === 0) return false;
+                if (fit.length === 1) {
+                    g[i] = fit[0];
+                    progress = true;
+                }
+            }
+        }
+        for (const group of GROUPS) {
+            for (let digit = 1; digit <= 9; digit++) {
+                if (group.some(i => g[i] === digit)) continue;
+                const places = group.filter(i => g[i] === 0 && canPlace(g, i, digit));
+                if (places.length === 0) return false;
+                if (places.length === 1) {
+                    g[places[0]] = digit;
+                    progress = true;
+                }
+            }
+        }
+    }
+    return !g.includes(0);
+}
+
+
+// A Quick puzzle: the puzzle plus two more of each digit (fewer for a digit
+// with fewer than two left out), at random cells, taken from its solution.
+// Tries other cells until the result needs only easy steps.
+function makeQuick(puzzle, answer) {
+    let p = puzzle;
+    for (let attempt = 0; attempt < 50; attempt++) {
+        p = puzzle.slice();
+        for (let digit = 1; digit <= 9; digit++) {
+            const spots = shuffled([...Array(81).keys()].filter(i => p[i] === 0 && answer[i] === digit));
+            for (const i of spots.slice(0, 2)) p[i] = digit;
+        }
+        if (easySteps(p)) return p;
+    }
+    // Hardly ever reached: add single digits until it is easy (a full board is).
+    for (const i of shuffled([...Array(81).keys()])) {
+        if (easySteps(p)) break;
+        p[i] = answer[i];
+    }
+    return p;
+}
+
+
 // Lets Node load this file for tests (require("./solver.js")).
 // A browser has no "module", so it skips this line.
 if (typeof module !== "undefined") {
-    module.exports = { PUZZLE, parse, rowOf, colOf, boxOf, show, sameGroup, canPlace, candidates, findConflicts, solve, countSolutions, solution, shuffled, fillRandom, generate };
+    module.exports = { PUZZLE, parse, rowOf, colOf, boxOf, show, sameGroup, canPlace, candidates, findConflicts, solve, countSolutions, solution, shuffled, fillRandom, generate, easySteps, makeQuick };
 }

@@ -132,6 +132,19 @@ dialog form button {
     font-size: 1rem;
 }
 
+/* New puzzle panel: Quick and Normal side by side, Cancel below. */
+dialog .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+dialog .choices button {
+    height: 56px;
+    font-size: 1.15rem;
+}
+
 /* Only the steps for this phone show (app.js sets the class). */
 dialog.ios .steps-other,
 dialog:not(.ios) .steps-ios {
