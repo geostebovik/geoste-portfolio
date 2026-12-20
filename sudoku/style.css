@@ -259,8 +259,25 @@ button:disabled {
 }
 
 #pad button {
+    position: relative;
     height: 56px;
     font-size: 1.5rem;
+}
+
+/* How many of a digit are left to place, in the button's corner. */
+#pad .left {
+    position: absolute;
+    top: 4px;
+    right: 7px;
+    font-size: 0.75rem;
+    line-height: 1;
+    color: var(--mark);
+}
+
+/* All 9 placed: greyed out and off, but kept in place so the pad never shifts. */
+#pad button:disabled {
+    opacity: 0.3;
+    cursor: default;
 }
 
 #pad button,
@@ -274,7 +291,7 @@ button:disabled {
     touch-action: manipulation;
 }
 
-#pad button:active,
+#pad button:active:not(:disabled),
 #controls button:active {
     background: var(--selected);
 }

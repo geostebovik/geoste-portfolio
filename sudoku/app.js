@@ -21,6 +21,8 @@ let history = [];  // earlier states, for undo: { grid, marks }
 let selected = -1;     // the selected cell, -1 for none
 let pencil = false;    // true while the Pencil button is on
 const cells = [];      // the 81 cell elements
+const digitBtns = [];  // pad buttons for digits 1-9, at index 1-9
+const leftEls = [];    // the small "how many left" number on each
 
 // Help: the cells found wrong at the last tap, and its message.
 // Both clear at the next change to the board, so a mark never goes stale.
@@ -45,6 +47,20 @@ function buildBoard() {
         cell.addEventListener("click", () => select(i));
         boardEl.appendChild(cell);
         cells.push(cell);
+    }
+}
+
+
+// Give each digit button a small corner number: how many of it are left to place.
+function buildPad() {
+    for (let d = 1; d <= 9; d++) {
+        const button = padEl.querySelector(`button[data-digit="${d}"]`);
+        const left = document.createElement("span");
+        left.className = "left";
+        left.setAttribute("aria-hidden", "true");
+        button.appendChild(left);
+        digitBtns[d] = button;
+        leftEls[d] = left;
     }
 }
 
@@ -81,6 +97,16 @@ function render() {
         cell.classList.toggle("same", selectedDigit !== 0 && grid[i] === selectedDigit);
         cell.classList.toggle("conflict", conflicts.has(i));
         cell.classList.toggle("wrong", wrong.has(i));
+    }
+    // Digits left to place. Wrong digits count too: counting only right ones
+    // would give mistakes away. A digit with all 9 on the board is switched off.
+    const count = new Array(10).fill(0);
+    for (const d of grid) count[d]++;
+    for (let d = 1; d <= 9; d++) {
+        const left = Math.max(0, 9 - count[d]);
+        leftEls[d].textContent = left > 0 ? String(left) : "";
+        digitBtns[d].disabled = left === 0;
+        digitBtns[d].setAttribute("aria-label", left > 0 ? `${d}, ${left} left` : `${d}, all placed`);
     }
     const solved = !grid.includes(0) && conflicts.size === 0;
     messageEl.textContent = solved ? "Solved!" : checkNote;
@@ -287,7 +313,7 @@ function load() {
 
 padEl.addEventListener("click", event => {
     const button = event.target.closest("button");
-    if (button) {
+    if (button && !button.disabled) {
         enter(Number(button.dataset.digit));
     }
 });
@@ -306,7 +332,9 @@ document.addEventListener("keydown", event => {
         undo();
         event.preventDefault();
     } else if (event.key >= "1" && event.key <= "9") {
-        enter(Number(event.key));
+        if (!digitBtns[Number(event.key)].disabled) {
+            enter(Number(event.key));
+        }
     } else if (event.key === "Backspace" || event.key === "Delete" || event.key === "0") {
         enter(0);
     } else if (event.key.toLowerCase() === "p") {
@@ -370,6 +398,7 @@ installBtn.addEventListener("click", async () => {
 
 
 buildBoard();
+buildPad();
 if (load()) {
     render();
 } else {
