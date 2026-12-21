@@ -1,0 +1,341 @@
+/* Colours and fonts live in variables: dark mode only swaps the values,
+   and a shared look for all the apps can replace them in one place. */
+:root {
+    --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --bg: #f4efe6;
+    --text: #1d1d1b;
+    --muted: #6b6559;
+    --you: #1f5fbf;
+    --them: #b3261e;
+    --board: #d9b98a;
+    --board-edge: #a9824f;
+    --hole: #6e5232;
+    --card-bg: #ffffff;
+    --card-edge: #c9c2b4;
+    --suit-black: #1d1d1b;
+    --suit-red: #c62828;
+    --back-a: #2f5d8a;
+    --back-b: #3d72a6;
+    --button-bg: #e4dccd;
+    --button-text: #1d1d1b;
+    --accent: #1f5fbf;
+    --accent-text: #ffffff;
+    --selected-shadow: rgba(31, 95, 191, 0.55);
+    --good: #2e7d32;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #14181c;
+        --text: #e6e6e6;
+        --muted: #9aa3ad;
+        --you: #7fb0ff;
+        --them: #ff8a80;
+        --board: #5a4630;
+        --board-edge: #3d2f20;
+        --hole: #1d150d;
+        --card-bg: #f1efe9;
+        --card-edge: #8c8676;
+        --suit-black: #1d1d1b;
+        --suit-red: #c62828;
+        --back-a: #27486b;
+        --back-b: #335c87;
+        --button-bg: #2a3038;
+        --button-text: #e6e6e6;
+        --accent: #3d7ee0;
+        --accent-text: #ffffff;
+        --selected-shadow: rgba(127, 176, 255, 0.6);
+        --good: #81c784;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+}
+
+main {
+    --card-w: min(14.5vw, 64px);
+    width: min(100vw - 16px, 480px);
+    margin: 0 auto;
+    padding: 6px 0 20px;
+}
+
+header {
+    position: relative;
+    margin: 2px 0 6px;
+}
+
+h1 {
+    font-size: 1.25rem;
+    margin: 0;
+    line-height: 36px;
+    text-align: center;
+}
+
+#new {
+    position: absolute;
+    right: 0;
+    top: 0;
+    height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--accent);
+    border-radius: 18px;
+    background: transparent;
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+/* --- Board ------------------------------------------------------------- */
+.score-line {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 0 4px;
+    font-size: 0.95rem;
+}
+.score-line .name {
+    font-weight: 600;
+}
+.score-line.them .name { color: var(--them); }
+.score-line.you .name { color: var(--you); }
+.score-line .points {
+    margin-left: auto;
+    font-size: 1.15rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.dealer-mark {
+    font-size: 0.75rem;
+    color: var(--muted);
+    border: 1px solid var(--muted);
+    border-radius: 8px;
+    padding: 0 6px;
+}
+.dealer-mark[hidden] { display: none; }
+
+#board {
+    display: block;
+    width: 100%;
+    margin: 2px 0;
+}
+#board .wood { fill: var(--board); stroke: var(--board-edge); stroke-width: 2; }
+#board .hole { fill: var(--hole); }
+#board .peg { stroke: var(--card-bg); stroke-width: 0.8; transition: cx 0.4s, cy 0.4s; }
+#board .peg.you { fill: var(--you); }
+#board .peg.them { fill: var(--them); }
+#board .peg.back { opacity: 0.45; }
+#board .marker { fill: var(--hole); font-size: 6px; font-family: var(--font); }
+
+/* --- Cards: drawn here, no images ---------------------------------------- */
+.hand {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    min-height: calc(var(--card-w) * 1.4 + 14px);
+    padding-top: 12px;
+}
+.hand.small {
+    --card-w: min(9vw, 40px);
+    min-height: calc(min(9vw, 40px) * 1.4 + 4px);
+    padding-top: 2px;
+}
+
+.card {
+    position: relative;
+    flex: none;
+    width: var(--card-w);
+    height: calc(var(--card-w) * 1.4);
+    border: 1px solid var(--card-edge);
+    border-radius: calc(var(--card-w) * 0.1);
+    background: var(--card-bg);
+    color: var(--suit-black);
+    font-family: var(--font);
+    transition: transform 0.15s;
+}
+.card.red { color: var(--suit-red); }
+.card .corner {
+    position: absolute;
+    top: 3%;
+    left: 7%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    line-height: 1;
+    font-size: calc(var(--card-w) * 0.3);
+    font-weight: 600;
+}
+.card .corner .s { font-size: calc(var(--card-w) * 0.26); }
+.card .pip {
+    position: absolute;
+    right: 8%;
+    bottom: 4%;
+    font-size: calc(var(--card-w) * 0.55);
+    line-height: 1;
+}
+.card.back {
+    background: repeating-linear-gradient(45deg, var(--back-a) 0 4px, var(--back-b) 4px 8px);
+    border: 2px solid var(--card-bg);
+    outline: 1px solid var(--card-edge);
+}
+
+/* Your cards: tap to choose (discarding) or to play (pegging). */
+#my-hand .card { cursor: pointer; }
+#my-hand .card.selected {
+    transform: translateY(-12px);
+    box-shadow: 0 4px 10px var(--selected-shadow);
+}
+#my-hand .card.dim { opacity: 0.4; cursor: default; }
+#my-hand.waiting .card { cursor: default; }
+
+#their-hand .card + .card { margin-left: calc(var(--card-w) * -0.45); }
+
+/* --- Table ---------------------------------------------------------------- */
+#table {
+    --card-w: min(12vw, 52px);
+    display: grid;
+    grid-template-columns: 72px 1fr 72px;
+    align-items: start;
+    gap: 6px;
+    margin: 8px 0 4px;
+    min-height: calc(min(12vw, 52px) * 1.4 + 20px);
+}
+.slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+.caption {
+    font-size: 0.72rem;
+    line-height: 1.2;
+    color: var(--muted);
+    text-align: center;
+}
+#crib { position: relative; width: var(--card-w); height: calc(var(--card-w) * 1.4); margin-bottom: 6px; }  /* room for the stacked cards */
+#crib .card { position: absolute; top: 0; left: 0; }
+#crib .card:nth-child(2) { top: 2px; left: 2px; }
+#crib .card:nth-child(3) { top: 4px; left: 4px; }
+#crib .card:nth-child(4) { top: 6px; left: 6px; }
+.card.empty {
+    border: 1px dashed var(--card-edge);
+    background: transparent;
+}
+
+#middle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+#pile {
+    display: flex;
+    justify-content: center;
+    min-height: calc(var(--card-w) * 1.4);
+}
+#pile .card + .card { margin-left: calc(var(--card-w) * -0.55); }
+#pile .card.you { box-shadow: inset 0 -3px 0 var(--you); }
+#pile .card.them { box-shadow: inset 0 -3px 0 var(--them); }
+#pile.old .card { opacity: 0.45; }
+#pile.counting .card + .card { margin-left: 3px; }
+#count {
+    font-size: 0.85rem;
+    color: var(--muted);
+    min-height: 1.2em;
+}
+
+/* --- The count of a hand ----------------------------------------------------- */
+#show {
+    min-height: 1.2em;
+    margin: 4px 4px 0;
+    font-size: 0.88rem;
+    line-height: 1.45;
+}
+#show .row {
+    display: flex;
+    gap: 8px;
+}
+#show .what { flex: 1; }
+#show .pts { font-weight: 600; font-variant-numeric: tabular-nums; }
+#show .total {
+    border-top: 1px solid var(--card-edge);
+    margin-top: 2px;
+    font-weight: 700;
+}
+.red-text { color: var(--suit-red); }
+
+#message {
+    min-height: 2.9em;
+    margin: 6px 4px;
+    text-align: center;
+    font-size: 0.95rem;
+    line-height: 1.45;
+}
+#message .old { color: var(--muted); }
+#message .win { color: var(--good); font-weight: 700; }
+
+/* --- Buttons -------------------------------------------------------------------- */
+#actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 6px;
+}
+#action {
+    min-width: 60%;
+    height: 48px;
+    border: none;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-family: inherit;
+    font-size: 1.05rem;
+    cursor: pointer;
+}
+#action:disabled {
+    background: var(--button-bg);
+    color: var(--muted);
+    cursor: default;
+}
+#action[hidden] { display: none; }
+
+dialog {
+    width: min(100vw - 32px, 380px);
+    border: none;
+    border-radius: 14px;
+    padding: 20px;
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+dialog::backdrop { background: rgba(0, 0, 0, 0.5); }
+dialog h2 { font-size: 1.1rem; margin: 0 0 10px; }
+dialog p { margin: 0 0 14px; }
+dialog .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+dialog .choices button {
+    height: 48px;
+    border: none;
+    border-radius: 10px;
+    background: var(--button-bg);
+    color: var(--button-text);
+    font-family: inherit;
+    font-size: 1rem;
+}
+dialog .choices button[value="new"] {
+    background: var(--accent);
+    color: var(--accent-text);
+}

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#14181c" media="(prefers-color-scheme: dark)">
+    <title>Cribbage</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main>
+        <header>
+            <h1>Cribbage</h1>
+            <button id="new">New</button>
+        </header>
+
+        <!-- The board: the computer's track on top, yours below. -->
+        <section id="scores">
+            <div class="score-line them"><span class="name">Computer</span><span class="dealer-mark" id="deal-1">dealer</span><span class="points" id="score-1">0</span></div>
+            <svg id="board" viewBox="0 0 360 100" role="img" aria-label="Cribbage board"></svg>
+            <div class="score-line you"><span class="name">You</span><span class="dealer-mark" id="deal-0">dealer</span><span class="points" id="score-0">0</span></div>
+        </section>
+
+        <div id="their-hand" class="hand small" aria-label="Computer's cards"></div>
+
+        <!-- The table: starter on the left, the cards played (or the hand
+             being counted) in the middle, the crib on the right. -->
+        <section id="table">
+            <div class="slot"><div id="starter"></div><span class="caption">Starter</span></div>
+            <div id="middle">
+                <div id="pile"></div>
+                <div id="count"></div>
+            </div>
+            <div class="slot"><div id="crib"></div><span class="caption" id="crib-caption">Crib</span></div>
+        </section>
+
+        <div id="show" aria-live="polite"></div>
+        <p id="message" aria-live="polite"></p>
+
+        <div id="my-hand" class="hand" aria-label="Your cards"></div>
+        <div id="actions">
+            <button id="action"></button>
+        </div>
+    </main>
+
+    <!-- New game, when one is under way. -->
+    <dialog id="new-game" aria-labelledby="new-title">
+        <h2 id="new-title">New game</h2>
+        <p>This game will be lost.</p>
+        <form method="dialog">
+            <div class="choices">
+                <button value="">Cancel</button>
+                <button value="new">New game</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="rules.js"></script>
+    <script src="game.js"></script>
+    <script src="opponent.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
