@@ -25,14 +25,16 @@
 //   IIP Results Viewers (dev)  security group (RBAC row 10). One member since
 //                              2026-10-07: iip-ca-test (RBAC row 11). Members
 //                              use REPLACE semantics (Gerard, 2026-10-07)
-//   group assignment           row 10 as designed: IIP Results Viewers (dev)
-//                              is assigned to the app (Default Access). Needs
-//                              Entra ID P1/P2: done on the P2 trial's day 1,
-//                              2026-10-07. Replaces the INTERIM direct
-//                              assignment of iip-ca-test (2026-09-30 to
-//                              2026-10-07), which was deleted by CLI: removing
-//                              a resource from this file does NOT delete it
-//                              from Entra (Graph Bicep has no complete mode).
+//   user assignment            row 10 since 2026-12-21: iip-ca-test is
+//                              assigned to the app directly (Default Access),
+//                              which needs no Entra licence. History: direct
+//                              (2026-09-30 to 2026-10-07), then the viewers
+//                              group (2026-10-07 to 2026-12-21, needs P1/P2;
+//                              the P2 trial lapsed), then direct again, as
+//                              Gerard decided on 2026-10-22. Each swap's old
+//                              row is deleted by CLI: removing a resource from
+//                              this file does NOT delete it from Entra (Graph
+//                              Bicep has no complete mode).
 //
 // NOT here, on purpose:
 //   - Built-in authentication on the Function, and attaching id-iip-dev-wus-03
@@ -198,16 +200,21 @@ resource viewersGroup 'Microsoft.Graph/groups@v1.0' = {
   }
 }
 
-// --- Row 10: the viewers group, assigned to the app ---------------------------
-// 2026-10-07, P2 trial day 1. The all-zeros role is "Default Access": the app
-// defines no app roles, so this satisfies "Assignment required" without adding
-// a roles claim. A group assignment covers DIRECT members only (nested groups
-// don't inherit app assignments).
-resource viewersGroupAssignment 'Microsoft.Graph/appRoleAssignedTo@v1.0' = {
+// --- Row 10: iip-ca-test, assigned to the app directly ------------------------
+// 2026-12-21 (Claude wrote, Gerard decided 2026-10-22): back to a direct
+// assignment, because a GROUP assignment needs Entra ID P1/P2 and the P2 trial
+// has lapsed. The all-zeros role is "Default Access": the app defines no app
+// roles, so this satisfies "Assignment required" without adding a roles claim.
+// The viewers group stays (it holds no access now); its assignment row was
+// deleted by CLI the same day.
+resource caTestUserAssignment 'Microsoft.Graph/appRoleAssignedTo@v1.0' = {
   appRoleId: '00000000-0000-0000-0000-000000000000'
-  principalId: viewersGroup.id
+  principalId: caTestUser.id
   resourceId: resultsSp.id
 }
+
+// REMOVED 2026-12-21: viewersGroupAssignment (IIP Results Viewers (dev),
+// Default Access, 2026-10-07 to 2026-12-21). Deleted by CLI the same day.
 
 // The CA test user (RBAC row 11). Created by CLI, not here, because a Graph
 // Bicep user needs its password in the template. Read here by UPN so the
@@ -226,6 +233,6 @@ output tenantIssuer string = tenantIssuer
 output resultsAppObjectId string = resultsApp.id
 output resultsSpObjectId string = resultsSp.id
 output viewersGroupObjectId string = viewersGroup.id
-output viewersGroupAssignmentId string = viewersGroupAssignment.id
+output caTestUserAssignmentId string = caTestUserAssignment.id
 output caTestUserObjectId string = caTestUser.id
 output redirectUri string = resultsApp.web.redirectUris[0]

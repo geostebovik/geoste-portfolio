@@ -313,6 +313,16 @@ decisions named here.
   sign in and see the results.
 - **Not tested:** what an existing group assignment does once P1/P2 lapses
   (the trial ends 2026-11-06). Tracked in Todoist, due Nov 2.
+  **[Tested 2026-12-21, then switched back to direct.]** With the trial
+  `Suspended`, the existing group assignment still let `iip-ca-test` in
+  (Success, Correlation ID `33115295-5b1a-4e16-93ea-f104e4288ae7`). Claude
+  edited `entra.bicep` (group assignment out, direct `caTestUserAssignment`
+  in); Gerard ran every command: deploy `m11-entra-20261221a` Succeeded, the
+  group's row (`IWuSis…`) deleted with the same `az rest --method delete`
+  call as above, the list then showed the User row only, and the re-test
+  reached `/api/results` (Success, Correlation ID
+  `13074a87-dda1-414f-9cd2-283630c8d7bf`). The group remains, with no access.
+  Not tested: the `Deleted` state.
 
 **Why a separate file:** Graph resources are extensible resources, and what-if
 does not support them. Inside `main.bicep` they would sit unanalysed in the one

@@ -1,5 +1,16 @@
 # IIP — Current Status
 
+## Project card
+<!-- Overlord reads this block. Rewrite it at the end of every session; max 10 lines. -->
+- **State:** Maintenance (since 2026-12-21; Active 2026-06-22 to 2026-12-21; set in "## Lifecycle")
+- **Done when:** see ## Lifecycle · **Progress:** 2 of 2 (write-ups published 2026-12-09; Row 10 closed 2026-12-21)
+- **Next action:** none; Maintenance only (resume trigger: AI-103 leaves beta, watched by the Sunday task) · **Who:** none
+- **Dated (next 30 days):** 2027-01-01 monthly Front Door certificate check; 2027-01-06 P2 trial goes Suspended → Deleted (no IIP action needed now)
+- **Waiting on:** nothing
+- **Cross-project:** ostebovik.net now belongs to the site (Gerard, 2026-12-21): this Project becomes the site's project and the Todoist project is "ostebovik.net — Site". The IIP's pages on the site are one exhibit among Sudoku and pywalk
+- **Sessions (last 14 days):** 2026-12-21 about 1.5 h; 2026-12-11 ~0.75 h; 2026-12-09 (length not recorded)
+- **Card updated:** 2026-12-21
+
 **This is a living document.** No date in the filename — it gets edited in
 place each session, not re-copied. If you're looking for full historical
 narrative (the "why" behind past decisions, session-by-session), that lives
@@ -66,7 +77,9 @@ A gotchas/tips-and-tricks page and a master index page (once there's enough
 split across pages to justify one) are deferred until real material
 accumulates for them — no point building empty structure now.
 
-**Status as of:** November 9, 2026 (Nov 9: course-correct. AI-103 study is
+**Status as of:** December 21, 2026: the IIP is in **Maintenance** (see the
+project card and "## Lifecycle"). The rest of this paragraph is the record
+as of November 9, 2026 (Nov 9: course-correct. AI-103 study is
 paused, the write-ups' publish prep is now the main work, and the punch list
 is cut to a short active list plus one backlog; see the Nov 9 session entry.
 Nov 2-3: Build generative apps rebuilt,
@@ -123,8 +136,9 @@ lifecycle request"). Gerard chose **Done when** and the API line from three
 options each (Dec 1 check-in). Claude drafted Maintenance, Harvest and
 Resume note; they stand until Gerard changes them.*
 
-- **State:** Active. Moves to **Maintenance** when both Done-when items are
-  checked. *(2026-12-09: item 1 done; only item 2, Row 10, is left.)*
+- **State:** **Maintenance since 2026-12-21.** Active 2026-06-22 (day one of
+  the project; Gerard, stated 2026-12-11) to 2026-12-21, when both Done-when
+  items were checked. *(2026-12-09: item 1 done. 2026-12-21: item 2 done.)*
 - **Done when** (Gerard, 2026-12-01; the AI-103 exam is NOT part of it):
   1. Both write-ups are published as links to their GitHub copy: each draft's
      "STILL OPEN BEFORE PUBLISHING" items done (an "On this page" list,
@@ -136,7 +150,9 @@ Resume note; they stand until Gerard changes them.*
      `-draft.md`), with two cards on `/ai-foundry/`. The CI runner check is
      read from this push's run (result in that entry).
   2. Row 10 closed: gate test on or after Mon Dec 7, 08:41 Phoenix, then
-     direct assignment (Todoist, about 40 min).
+     direct assignment (Todoist, about 40 min). **DONE 2026-12-21** (see that
+     session entry): the gate test ran with the trial `Suspended`, and
+     `iip-ca-test` is back on a direct assignment.
 - **Classic Foundry Agent APIs** (Gerard, 2026-12-01): **not migrating.**
   They retire 2027-03-31; after that the M7 orchestrator and the Function's
   agent path stop working. The write-ups describe what was built and
@@ -146,13 +162,29 @@ Resume note; they stand until Gerard changes them.*
   check (Todoist, every 1st; the real action is the ostebovik.net
   revalidation window, about Feb 1, 2027, about 20 min); the VS Enterprise
   risk (if the benefit ends, the public site goes down until moved; Todoist
-  backlog). Trigger to act: the certificate shows "Pending Revalidation", or
+  backlog). *(2026-12-21: both now belong to the site's project, and the risk
+  covers /sudoku/ and /pywalk/ too, which those projects own.)* Trigger to act: the certificate shows "Pending Revalidation", or
   the subscription benefit changes.
-- **Turn off at the Maintenance switch** (to fill in that day): the Sunday
-  punch-list scheduled task (keep or narrow it to the certificate check);
-  the Todoist "IIP — AI-103 Punch List" project (archive, keeping the
-  monthly certificate task live somewhere); each Azure resource in
-  `rg-iip-dev-wus-01` kept or deleted, with its monthly cost.
+- **Turn off at the Maintenance switch** (filled in 2026-12-21; Gerard chose
+  each from a question picker):
+  - **Sunday punch-list scheduled task:** NARROWED (Gerard). It keeps its
+    name ("IIP Sunday punch list", which the Overlord review looks for) and
+    now does two checks only: whether AI-103 is still in beta (if not, it
+    writes one task, "AI-103 is out of beta: decide whether to restart
+    study"), and whether the monthly Front Door certificate task is due that
+    week. It plans nothing. Claude rewrote its prompt.
+  - **Todoist project:** NOT archived. Turned into the site's project
+    (Gerard): renamed "ostebovik.net — Site" (same ID, 6h5vXrvxfCh7xhRH);
+    "Backlog (parked)" renamed "Site backlog"; 22 IIP-only tasks moved to a
+    new section, "IIP (Maintenance, parked)". The monthly certificate task
+    stays active there.
+  - **Each Azure resource in `rg-iip-dev-wus-01`:** ALL KEPT (Gerard). Step
+    C1 (Cost analysis, whole subscription, November 2026; screenshot
+    `D:\claude\iip\screenshots\2026-12-21_iip_cost_by_resource.png`): the
+    resource group cost about $0.60 for the month (poison alert rule $0.48,
+    `stiipdevwus01` $0.10, the Foundry account $0.01, the rest under $0.01 or
+    $0). Revisit if AI-103 resumes, or at the site's hosting move. The
+    classic Foundry Agent APIs retire 2027-03-31 regardless.
 - **Harvest:** the two write-ups (GitHub, linked from ostebovik.net's AI
   page); the AI-103 Flashcards page; this file and `phase2-orientation.md`
   as the record.
@@ -163,11 +195,21 @@ Resume note; they stand until Gerard changes them.*
 
 ## Current next action
 
+**Updated 2026-12-21: the IIP is in Maintenance.** Both Done-when items are
+done (Row 10 closed today; see the Dec 21 session entry), and the Maintenance
+switch is filled in ("## Lifecycle"): every resource kept. **There is no next
+action.** The IIP restarts only if AI-103 leaves beta (Resume note). The
+monthly Front Door certificate check is a site item. Site work (the pivot, the stale hero line, hosting) belongs to the
+site's project from now on, not to the IIP. The paragraphs below are the
+record: the Dec 9 update, then the record up to Dec 1. The Resume note still
+points into them (the paused study loop and its "Don't redo" list).
+
 **Updated 2026-12-09:** Done-when item 1 is done (the write-ups are
 published; see "## Lifecycle" and the Dec 9 session entry). **Next: Row 10**,
-Done-when item 2. Its time came Mon Dec 7, 08:41 Phoenix: re-run S1 (2 min),
-then S2 and S3 if it reads `Suspended` or `Deleted`
-(`D:\claude\iip\working\steps.md`). When Row 10 closes, the IIP moves to
+Done-when item 2. S1 ran Dec 9: **`Suspended`** (next 2027-01-06T15:41:07Z).
+Next are S2 (gate test, about 10 min) and S3 (direct assignment, about 30 min)
+(`D:\claude\iip\working\steps.md`). Gerard put them after the Delinea call
+(Dec 10). When Row 10 closes, the IIP moves to
 Maintenance (fill in "Turn off at the Maintenance switch" that day). The
 paragraphs below are the record up to Dec 1.
 
@@ -918,6 +960,95 @@ scanning a page of search results.
 
 ## Session log
 
+### Session — December 21, 2026 (about 1.5 h) — Row 10 closed: Done-when item 2; the IIP moves to Maintenance; the site gets an owner
+
+**Attribution:** Gerard ran Steps S2 and S3.1-S3.4 and made every decision
+below (question pickers). Claude edited `entra.bicep`, wrote the steps, the
+Todoist reorganisation, the narrowed scheduled-task prompt and this entry.
+Results: `D:\claude\iip\archive\2026-12-21-results.txt`.
+
+- **Row 10, Step S2 (the finding):** with the P2 trial `Suspended`, the
+  existing GROUP assignment still let `iip-ca-test` in: results page at
+  10:34 Phoenix, sign-in log Success, Correlation ID
+  `33115295-5b1a-4e16-93ea-f104e4288ae7`. So a lapsed P1/P2 licence did not
+  switch off a group assignment that already existed, at least in the
+  Suspended state (the one Microsoft Q&A answer, quoted in the Row 10 Todoist
+  task, said existing ones are kept). Not tested and no longer testable: the
+  `Deleted` state, because the group's row is gone; and whether redeploying a
+  GROUP assignment fails on Free.
+- **Row 10, Step S3 (back to direct):** `entra.bicep` edited (Claude):
+  `viewersGroupAssignment` and its output out, `caTestUserAssignment` (Default
+  Access) in, header updated. Deployed as `m11-entra-20261221a`: Succeeded.
+  `appRoleAssignedTo` then listed the group row (2026-10-07T17:31:42Z) and
+  the new user row (2026-12-21T17:42:10Z). The group's row, ID `IWuSis…`
+  (the same assignment ID recorded on Oct 7), was deleted by CLI; the list
+  then showed the user row only. **Gate re-test:** results page at 10:49,
+  sign-in log Success, Correlation ID `13074a87-dda1-414f-9cd2-283630c8d7bf`,
+  through the direct assignment. Row 10 is closed. Row 10, row 11 and the
+  VERIFY ledger in `phase2-rbac-model-draft.md`, and the README's M11
+  sign-in section, are updated.
+- **Kept, by default (Claude's choice; one word to change it):** the group
+  **IIP Results Viewers (dev)** stays, with `iip-ca-test` as its only member.
+  It grants nothing now and costs nothing, and `entra.bicep` still declares
+  it, so a redeploy is unchanged.
+- **The IIP is in Maintenance** ("## Lifecycle", filled in today). The
+  Sunday punch-list task is narrowed; the Todoist project became the site's
+  project; every resource in `rg-iip-dev-wus-01` is kept, at about $0.60 a
+  month (Step C1, November). The same view put the site at about $42.65 for
+  November (Front Door $33.82, the Static Web App $8.83), 98% of the bill:
+  that is a site fact, carried to the site's STATUS.md.
+- **The site gets an owner (Gerard):** this claude.ai Project ("Site work
+  (prev. cert work)") becomes the site's project, with its files in
+  `D:\claude\site\` (Gerard): `STATUS.md` (card, Lifecycle, next action)
+  and `INSTRUCTIONS.md` (the new master copy, Claude drafted; Gerard pastes
+  it into claude.ai). `D:\claude\iip\INSTRUCTIONS.md` is marked retired.
+  Gerard also said he may not restart the job search in the new year; that
+  decision belongs to Bridge to 67 and the job-search project, not here.
+- **Site work that happened outside this file** (from the Overlord inbox,
+  "## 2026-12-20 review"): Dec 18, Sudoku added the "Personal Projects"
+  section to `index.html` and pywalk went live at /pywalk/; Dec 18, Gerard's
+  commit `5651627` cut the Claude credit lines; Dec 20, the pivot chat (this
+  Project), logged only in Todoist, "Discuss: pivot ostebovik.net ...".
+- **Nov 14 site-visitors notes: closed.** Items 2-3 were done Dec 9, item 1
+  was decided Dec 9 (cards left as they are), item 4 (who the site is for)
+  is now the pivot, item 5 (Query B) stays optional. **Missed until today:**
+  the front-page hero still says "is now working toward AI-103 ... with
+  Security and Identity specializations planned next", and `og:image:alt`
+  says "AI-103 in progress". Both untrue since Nov 9. Left for the site's
+  pivot, because the whole paragraph is resume framing.
+- **Hosting, found today (Claude, from Microsoft Learn):** the lab
+  subscription's terms cover dev/test use only, and Microsoft may suspend
+  anything it judges to be production. A public home for apps and games is
+  production, so the pivot implies moving the site to a paid subscription.
+  Details (source page, cost questions) are on the Todoist pivot task, not
+  here, because this repo is public.
+- **Overlord inbox closed:** 2026-12-20 (four items), 2026-12-13 (moot) and
+  2026-12-10 (Sudoku), each with today's date.
+- **Not changed, on purpose:** the Phase 2 write-up's diagram says "app
+  assignment (group)". It describes what Phase 2 built, which stays true.
+
+### Session — December 11, 2026 (about 45 min) — Overlord standard v1: project card added
+
+**Attribution:** Gerard ran the rollout (Overlord standard v1, his approval
+2026-12-10) and approved each change. Claude drafted the card from this file,
+`working\steps.md` and `inbox-iip.md`, wrote it and the instruction edits,
+and wrote this entry.
+
+- **Project card** added under the title (`PROJECT-TEMPLATE.md`, Part A).
+  The Dec 9 session length isn't recorded here, so it reads "not recorded".
+  The State's "since" date is 2026-06-22, day one of the project (Gerard),
+  now also in "## Lifecycle".
+- **INSTRUCTIONS.md** (`D:\claude\iip\`, the master copy; not in this repo):
+  the rule "Rewrite the ## Project card at the end of every session" added;
+  stale lines fixed (write-ups published, P2 trial state, CA restore window,
+  write-up file names); Part B's master-copy header added. The SKILL DOMAINS
+  AI line ("in progress, Phase 2") is left as is (Gerard): it is unclear
+  whether it must match the site's wording. Gerard pastes the part below the
+  line into claude.ai.
+- **Not done (no deadline):** Row 10 S2 and S3; the open 2026-12-10 Sudoku
+  item in `inbox-iip.md`; the stale "**Status as of:** November 9" paragraph.
+  This change goes out with Row 10's commit.
+
 ### Session — December 9, 2026 — Done-when item 1: the write-ups published, the AI page brought up to date
 
 **Attribution:** Gerard asked whether the existing work could be posted before
@@ -968,9 +1099,18 @@ the card and status wording, and wrote this entry.
   crawlers and 3 outside visitors, all front page only. Query B (Front Door
   access log) was never run. The front-page card reorder idea was left as is
   today: Identity is already first, which suits an identity-security role.
-- **CI runner check** (rides this push): see `D:\claude\iip\working\results.txt`
-  for this date.
-- **Not done here:** Row 10 (now runnable, about 40 min).
+- **CI runner check** (rides this push; Gerard read it): the Static Web Apps
+  run for `fbf73af` went green, with `Image: ubuntu-26.04`, version
+  20261129.15.1 (`D:\claude\iip\archive\2026-12-09-results.txt`, STEP P4).
+  Not covered: `iip-function-deploy.yml`, which runs only on a push to
+  `ai-103/function/**`. Todoist task closed.
+- **Row 10, Step S1** (Gerard, after the push): `AAD_PREMIUM_P2` trial
+  **`Suspended`**, next 2027-01-06T15:41:07Z; `iip-ca-test` still lists
+  `AAD_PREMIUM_P2`. So S2 (gate test) is next. Gerard put it after the
+  Delinea call. No deadline: `Suspended` until Jan 6, then `Deleted`, and S2
+  is valid in either state.
+- *(These two bullets were added after the push and go out with Row 10's
+  commit.)*
 
 ### Session — December 1, 2026 (about 30 min) — check-in: finish line set without the exam; reach test dropped; API migration declined
 

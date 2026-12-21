@@ -24,6 +24,7 @@ param viewersGroupDisplayName = 'IIP Results Viewers (dev)'
 param viewersGroupMailNickname = 'iip-results-viewers-dev'
 
 // RBAC row 11, the Conditional Access test user: a non-admin, created by CLI on
-// 2026-09-30. Since 2026-10-07 the only member of the viewers group (row 10);
-// its interim direct assignment (2026-09-30 to 2026-10-07) was deleted by CLI.
+// 2026-09-30. Since 2026-10-07 the only member of the viewers group (row 10).
+// Assigned to the app directly 2026-09-30 to 2026-10-07, through the group
+// 2026-10-07 to 2026-12-21, and directly again since 2026-12-21 (entra.bicep).
 param caTestUserUpn = 'iip-ca-test@letter7.onmicrosoft.com'
