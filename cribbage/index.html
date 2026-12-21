@@ -2,6 +2,11 @@
 <html lang="en">
 <head>
     <meta charset="utf-8">
+    <!-- The site serves /cribbage without adding the slash. The base makes the
+         files below load from /cribbage/ either way; the script then adds
+         the slash, so the address is always the same (it matters for install). -->
+    <base href="/cribbage/">
+    <script>if (/\/cribbage$/.test(location.pathname)) location.replace(location.pathname + "/" + location.search + location.hash);</script>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#f4efe6" media="(prefers-color-scheme: light)">
