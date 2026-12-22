@@ -147,7 +147,7 @@ header button[hidden] { display: none; }
 }
 #board .wood { fill: var(--board); stroke: var(--board-edge); stroke-width: 2; }
 #board .hole { fill: var(--hole); }
-#board .peg { stroke: var(--card-bg); stroke-width: 0.8; transition: cx 0.4s, cy 0.4s; }
+#board .peg { stroke: var(--card-bg); stroke-width: 0.8; }
 #board .peg.you { fill: var(--you); }
 #board .peg.them { fill: var(--them); }
 #board .peg.back { opacity: 0.45; }

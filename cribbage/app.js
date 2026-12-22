@@ -67,7 +67,9 @@ function cardText(c) {
 
 const HOLE_X = i => 20 + i * 7.4 + Math.floor(i / 5) * 2.6;
 const ROW_Y = { 0: [86, 74, 62], 1: [14, 26, 38] };   // y of each row: you below, the computer above
-const pegEls = { 0: [], 1: [] };
+const pegs = { 0: [], 1: [] };   // each side's rear peg, then its front one: { el, at, from, to, start, ms }
+let pegFrame = null;
+const stillPegs = window.matchMedia("(prefers-reduced-motion: reduce)");
 
 function pegPos(n, p) {
     if (n <= 0) return [8, ROW_Y[p][0]];
@@ -97,20 +99,68 @@ function buildBoard() {
     add("circle", { cx: 346, cy: 50, r: 2.6, class: "hole" });
     for (const p of [0, 1]) {
         const who = p === 0 ? "you" : "them";
-        pegEls[p] = [
-            add("circle", { r: 3.3, class: "peg back " + who }),
-            add("circle", { r: 3.6, class: "peg " + who })
-        ];
+        pegs[p] = ["peg back ", "peg "].map(cls => ({ el: add("circle", { r: 3.5, class: cls + who }), at: null, to: null }));
+    }
+}
+
+// Put a peg at a point on the track; a fraction is part-way to the next hole.
+function placePeg(peg, p, at) {
+    const n = Math.floor(at), f = at - n;
+    const [x, y] = pegPos(n, p), [x2, y2] = pegPos(Math.min(n + 1, 121), p);
+    peg.at = at;
+    peg.el.setAttribute("cx", x + (x2 - x) * f);
+    peg.el.setAttribute("cy", y + (y2 - y) * f);
+}
+
+// Points scored: the rear peg walks past the front one to the new score, as
+// on a real board. Two scores at once move both pegs. A new or reopened game,
+// or a phone set to reduce motion, puts them straight in place.
+function movePegs(p, back, front) {
+    const [rear, lead] = pegs[p];
+    if (rear.to === back && lead.to === front) return;
+    if (lead.to === null || front <= lead.to || stillPegs.matches) {
+        [[rear, back], [lead, front]].forEach(([peg, n]) => { peg.to = n; peg.start = null; placePeg(peg, p, n); });
+        return;
+    }
+    if (back === lead.to) {   // the usual case: they change places
+        pegs[p] = [lead, rear];
+        lead.el.classList.add("back");
+        rear.el.classList.remove("back");
+        boardEl.appendChild(rear.el);   // the moving peg passes on top
+        walk(rear, front);
+    } else {
+        walk(rear, back);
+        walk(lead, front);
+    }
+}
+
+function walk(peg, to) {
+    if (peg.to === to) return;
+    peg.from = peg.at;
+    peg.to = to;
+    peg.start = performance.now();
+    peg.ms = Math.min(1100, Math.max(400, (to - peg.from) * 80));
+    if (pegFrame === null) pegFrame = requestAnimationFrame(stepPegs);
+}
+
+function stepPegs(now) {
+    pegFrame = null;
+    for (const p of [0, 1]) {
+        for (const peg of pegs[p]) {
+            if (peg.start === null || peg.start === undefined) continue;
+            const t = Math.min(1, Math.max(0, (now - peg.start) / peg.ms));
+            const at = peg.from + (peg.to - peg.from) * t;
+            const n = Math.floor(at), f = at - n;
+            placePeg(peg, p, t === 1 ? peg.to : n + f * f * (3 - 2 * f));   // settles a little at each hole
+            if (t === 1) peg.start = null;
+            else if (pegFrame === null) pegFrame = requestAnimationFrame(stepPegs);
+        }
     }
 }
 
 function drawPegs() {
     for (const p of [0, 1]) {
-        const [backPeg, frontPeg] = pegEls[p];
-        const [bx, by] = pegPos(state.back[p], p);
-        const [fx, fy] = pegPos(state.scores[p], p);
-        backPeg.setAttribute("cx", bx); backPeg.setAttribute("cy", by);
-        frontPeg.setAttribute("cx", fx); frontPeg.setAttribute("cy", fy);
+        movePegs(p, state.back[p], state.scores[p]);
         $("score-" + p).textContent = String(state.scores[p]);
         $("deal-" + p).hidden = state.phase === "cut" || state.dealer !== p;
     }
