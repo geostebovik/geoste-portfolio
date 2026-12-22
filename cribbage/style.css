@@ -325,6 +325,18 @@ header button[hidden] { display: none; }
 }
 #action[hidden] { display: none; }
 
+/* Kept well below the button, so a tap meant for it doesn't land here. */
+#feedback {
+    margin: 20px 0 0;
+    text-align: center;
+    font-size: 0.85rem;
+}
+#feedback a {
+    display: inline-block;
+    padding: 8px 12px;
+    color: var(--muted);
+}
+
 dialog {
     width: min(100vw - 32px, 380px);
     border: none;
