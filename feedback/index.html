@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <!-- No /js/telemetry.js here, on purpose: this page promises that it sends
+       only what the visitor typed, plus the app name and version. -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feedback — ostebovik.net</title>
+  <meta name="description" content="Report a bug or suggest an idea for the apps and games on ostebovik.net.">
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --black: #0a0a0a;
+      --black-card: #161616;
+      --black-border: #222222;
+      --field-border: #77736a;
+      --orange: #FD5A1E;
+      --cream: #EFE4B0;
+      --white: #f5f0e8;
+      --muted-light: #a8a49c;
+      --font-display: 'Barlow Condensed', sans-serif;
+      --font-body: 'Barlow', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font-body);
+      line-height: 1.6;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 48px;
+      border-bottom: 1px solid var(--black-border);
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cream);
+      text-decoration: none;
+    }
+
+    .nav-logo span {
+      color: var(--orange);
+    }
+
+    main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 56px 24px 80px;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 9vw, 68px);
+      font-weight: 800;
+      line-height: 1;
+      text-transform: uppercase;
+      color: var(--cream);
+      margin-bottom: 12px;
+    }
+
+    .lead {
+      color: var(--muted-light);
+      font-size: 17px;
+      margin-bottom: 36px;
+    }
+
+    .field {
+      border: 0;
+      margin-bottom: 26px;
+    }
+
+    label,
+    legend {
+      display: block;
+      font-weight: 500;
+      color: var(--cream);
+      margin-bottom: 8px;
+    }
+
+    .optional,
+    .hint {
+      color: var(--muted-light);
+      font-weight: 400;
+      font-size: 14px;
+    }
+
+    .hint {
+      margin-top: 6px;
+    }
+
+    /* 16px or more: iPhones zoom the page when a smaller field gets focus */
+    select,
+    textarea,
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      background: var(--black-card);
+      color: var(--white);
+      border: 1px solid var(--field-border);
+      border-radius: 0;
+      font-family: var(--font-body);
+      font-size: 16px;
+    }
+
+    textarea {
+      min-height: 160px;
+      resize: vertical;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .choices label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      padding: 14px;
+      background: var(--black-card);
+      border: 1px solid var(--field-border);
+      cursor: pointer;
+    }
+
+    .choices label:has(input:checked) {
+      border-color: var(--orange);
+    }
+
+    .choices input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--orange);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--orange);
+      outline-offset: 2px;
+    }
+
+    .notice {
+      border-left: 3px solid var(--orange);
+      background: var(--black-card);
+      padding: 18px 20px;
+      margin-bottom: 26px;
+      font-size: 15px;
+    }
+
+    .notice p+p {
+      margin-top: 10px;
+    }
+
+    a {
+      color: var(--orange);
+    }
+
+    button {
+      padding: 14px 32px;
+      background: var(--orange);
+      color: var(--black);
+      border: 0;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--cream);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+
+    .status {
+      margin-top: 18px;
+      min-height: 1.6em;
+      color: var(--cream);
+    }
+
+    #thanks h2 {
+      font-family: var(--font-display);
+      font-size: 36px;
+      text-transform: uppercase;
+      color: var(--cream);
+    }
+
+    #thanks p {
+      margin: 8px 0 28px;
+    }
+
+    @media (max-width: 640px) {
+      nav {
+        padding: 16px 24px;
+      }
+
+      main {
+        padding-top: 36px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <a href="/" class="nav-logo">G<span>.</span>E<span>.</span>Ostebovik</a>
+  </nav>
+
+  <main>
+    <h1>Feedback</h1>
+    <p class="lead">Found a bug, or have an idea? A sentence or two is plenty.</p>
+
+    <noscript>
+      <p class="notice">This form needs JavaScript, which is turned off in your browser.</p>
+    </noscript>
+
+    <form id="feedback-form">
+      <div class="field">
+        <label for="app">What is it about?</label>
+        <select id="app">
+          <option value="site">The website</option>
+          <option value="sudoku">Sudoku</option>
+          <option value="cribbage">Cribbage</option>
+          <option value="pywalk">pywalk</option>
+        </select>
+        <p class="hint" id="version-line" hidden>Version <span id="version"></span> is included with your message.</p>
+      </div>
+
+      <fieldset class="field">
+        <legend>Is it a bug or an idea?</legend>
+        <div class="choices">
+          <label><input type="radio" name="kind" value="Bug" required> A bug</label>
+          <label><input type="radio" name="kind" value="Idea" required> An idea</label>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="message">Your message</label>
+        <textarea id="message" maxlength="5000" required aria-describedby="message-hint"></textarea>
+        <p class="hint" id="message-hint">For a bug: what happened, and what did you expect? Please don't include
+          private information.</p>
+      </div>
+
+      <div class="field">
+        <label for="contact">How can I reach you? <span class="optional">(optional)</span></label>
+        <input type="text" id="contact" maxlength="200" autocomplete="email" autocapitalize="none"
+          aria-describedby="contact-hint">
+        <p class="hint" id="contact-hint">Only if you'd like a reply. An email address works best.</p>
+      </div>
+
+      <!-- Trap for bots: people never see this box -->
+      <input type="checkbox" id="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display: none;">
+
+      <div class="notice">
+        <p><strong>Where your message goes.</strong> A service called Web3Forms emails it to me. The form sends what
+          you typed plus the app's name and version. Web3Forms may also record your IP address, browser type, the time
+          and the page you sent it from.</p>
+        <p>Web3Forms is set to delete its copy after 7 days, though that can take a few days longer, and messages it
+          marks as spam are kept for 30 days. I keep the email. See the
+          <a href="https://web3forms.com/privacy" target="_blank" rel="noopener">Web3Forms privacy policy</a>.</p>
+        <p><strong>Under 18?</strong> Please ask a parent to send this for you.</p>
+      </div>
+
+      <button type="submit" id="send">Send</button>
+      <p class="status" id="status" role="status"></p>
+    </form>
+
+    <div id="thanks" tabindex="-1" hidden>
+      <h2>Sent. Thank you!</h2>
+      <p>Your message is on its way to me.</p>
+      <button type="button" id="again">Send another</button>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      // Public by design (Web3Forms FAQ): it can only send mail to its owner.
+      const ACCESS_KEY = '6537d9b2-ac53-42b4-afc4-3f6eaa6d4fef';
+      const ENDPOINT = 'https://api.web3forms.com/submit';
+      const TIMEOUT_MS = 20000;
+
+      const $ = (id) => document.getElementById(id);
+      const form = $('feedback-form');
+      const app = $('app');
+      const send = $('send');
+      const status = $('status');
+
+      // Apps link here as /feedback/?app=<name>&v=<version>; v is optional.
+      // Anything unexpected in the address is ignored.
+      const params = new URLSearchParams(location.search);
+      const linkedApp = (params.get('app') || '').toLowerCase();
+      const known = Array.from(app.options).some((o) => o.value === linkedApp);
+      if (known) app.value = linkedApp;
+      const v = params.get('v') || '';
+      const linkedVersion = known && /^[A-Za-z0-9._-]{1,20}$/.test(v) ? v : '';
+
+      // The version belongs to the app that linked here, not to another choice.
+      const version = () => (app.value === linkedApp ? linkedVersion : '');
+      function showVersion() {
+        $('version').textContent = version();
+        $('version-line').hidden = !version();
+      }
+      app.addEventListener('change', showVersion);
+      showVersion();
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (send.disabled) return;
+
+        const message = $('message').value.trim();
+        if (!message) {
+          status.textContent = 'Please write a message first.';
+          $('message').focus();
+          return;
+        }
+
+        const appName = app.options[app.selectedIndex].text;
+        const kind = form.elements.kind.value;
+        const contact = $('contact').value.trim();
+        const data = {
+          access_key: ACCESS_KEY,
+          subject: 'Feedback: ' + appName + ' (' + kind + ')',
+          from_name: 'ostebovik.net feedback',
+          app: appName,
+          version: version() || 'not given',
+          type: kind,
+          message: message
+        };
+        if (contact) data.contact = contact;
+        // Lets Gerard answer with Reply when the contact is an email address
+        if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) data.replyto = contact;
+        if ($('botcheck').checked) data.botcheck = true;
+
+        send.disabled = true;
+        status.textContent = 'Sending…';
+        const abort = new AbortController();
+        const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
+
+        try {
+          const response = await fetch(ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify(data),
+            signal: abort.signal
+          });
+          const result = await response.json().catch(() => ({}));
+          if (response.ok && result.success) {
+            form.hidden = true;
+            $('thanks').hidden = false;
+            $('thanks').focus();
+            status.textContent = '';
+          } else if (response.status === 429) {
+            status.textContent = 'Not sent: too many messages right now. Your text is still here; please try again in an hour.';
+          } else {
+            status.textContent = 'Not sent: the mail service refused the message. Your text is still here; please try again later.';
+          }
+        } catch (error) {
+          status.textContent = error.name === 'AbortError'
+            ? 'No answer from the mail service, so your message may not have been sent. Your text is still here.'
+            : 'Not sent: no connection to the mail service. Your text is still here; check your connection and try again.';
+        } finally {
+          clearTimeout(timer);
+          send.disabled = false;
+        }
+      });
+
+      $('again').addEventListener('click', () => {
+        const current = app.value;
+        form.reset();
+        app.value = current;
+        showVersion();
+        $('thanks').hidden = true;
+        form.hidden = false;
+        $('message').focus();
+      });
+    })();
+  </script>
+
+</body>
+
+</html>
