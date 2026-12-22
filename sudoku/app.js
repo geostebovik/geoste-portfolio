@@ -32,6 +32,12 @@ let checkNote = "";
 let answer = null;     // the puzzle's solution, worked out at the first Help tap
 let answerOf = "";     // which puzzle that answer belongs to
 
+// Shown only when the puzzle is solved: time played, hints, wrong digits placed.
+// null for a game saved before these were kept: it just says "Solved!".
+let stats = null;      // { ms, hints, wrong }
+let clockFrom = 0;     // when the time was last added up
+let clockOn = false;   // false while solved or in the background
+
 
 // Build the 81 cell elements once.
 function buildBoard() {
@@ -80,6 +86,32 @@ function drawMarks(cell, bits) {
 }
 
 
+function isSolved() {
+    return !grid.includes(0) && findConflicts(grid).length === 0;
+}
+
+
+// Add the time played since the last call, then run or stop the clock.
+function tick() {
+    const now = performance.now();
+    if (stats && clockOn) stats.ms += now - clockFrom;
+    clockFrom = now;
+    clockOn = !document.hidden && !isSolved();
+}
+
+
+// "Solved in 6:12, 2 hints, 1 wrong."
+function solvedNote() {
+    if (!stats) return "Solved!";
+    const total = Math.floor(stats.ms / 1000);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor(total / 60) % 60;
+    const two = n => String(n).padStart(2, "0");
+    const time = (h > 0 ? h + ":" + two(m) : m) + ":" + two(total % 60);
+    return `Solved in ${time}, ${stats.hints} hint${stats.hints === 1 ? "" : "s"}, ${stats.wrong} wrong.`;
+}
+
+
 // Redraw everything from the game state.
 function render() {
     const conflicts = new Set(findConflicts(grid));
@@ -110,7 +142,7 @@ function render() {
         digitBtns[d].setAttribute("aria-label", left > 0 ? `${d}, ${left} left` : `${d}, all placed`);
     }
     const solved = !grid.includes(0) && conflicts.size === 0;
-    messageEl.textContent = solved ? "Solved!" : checkNote;
+    messageEl.textContent = solved ? solvedNote() : checkNote;
     messageEl.classList.toggle("bad", !solved && wrong.size > 0);
     undoBtn.disabled = history.length === 0;
     pencilBtn.setAttribute("aria-pressed", String(pencil));
@@ -134,16 +166,23 @@ function clearCheck() {
 }
 
 
-// The Help button. With wrong digits on the board, mark them (amber).
-// With none, place one correct digit as a hint. It never shows anything
-// before it is tapped, so the button can't give a mistake away.
+// The puzzle's solution, worked out once per puzzle (null for a damaged one).
 // A puzzle has exactly one solution, so solving it again gives the answer.
-function check() {
+function findAnswer() {
     const key = puzzle.join("");
     if (answerOf !== key) {
         answer = solution(puzzle);
         answerOf = key;
     }
+    return answer;
+}
+
+
+// The Help button. With wrong digits on the board, mark them (amber).
+// With none, place one correct digit as a hint. It never shows anything
+// before it is tapped, so the button can't give a mistake away.
+function check() {
+    findAnswer();
     wrong = new Set();
     if (!answer) {
         checkNote = "Can't check this puzzle.";
@@ -186,6 +225,7 @@ function hint() {
     const pencilWas = pencil;
     pencil = false;   // place a digit, not a mark
     selected = i;     // the blue selection shows where the hint went
+    if (stats) stats.hints++;
     enter(answer[i]);
     pencil = pencilWas;
     checkNote = "Hint.";
@@ -236,6 +276,8 @@ function enter(digit) {
         grid[i] = 0;  // tapping the same digit again takes it out
     } else {
         grid[i] = digit;
+        // Counted silently, and kept after an undo; told only once solved.
+        if (stats && findAnswer() && digit !== answer[i]) stats.wrong++;
         // Clear this digit's pencil marks from the cell's row, column and box.
         for (let j = 0; j < 81; j++) {
             if (sameGroup(i, j)) {
@@ -260,11 +302,11 @@ function togglePencil() {
 }
 
 
-// The New button: a panel offers Quick or Normal (and Cancel). It also
+// The New button: a panel offers Short or Full (and Cancel). It also
 // warns when a game under way would be lost.
 function askNewGame() {
     const playing = grid.some((d, i) => d !== 0 && puzzle[i] === 0) || marks.some(m => m !== 0);
-    const solved = !grid.includes(0) && findConflicts(grid).length === 0;
+    const solved = isSolved();
     document.getElementById("new-lost").hidden = !(playing && !solved);
     newDialog.returnValue = "";
     newDialog.showModal();
@@ -277,7 +319,7 @@ newDialog.addEventListener("close", () => {
 });
 
 
-// Start a new puzzle. Quick adds two of each digit as givens, checked to
+// Start a new puzzle. Quick (labelled Short) adds two of each digit as givens, checked to
 // need only easy steps, for a short game.
 function newGame(quick) {
     messageEl.textContent = "New puzzle…";
@@ -291,6 +333,8 @@ function newGame(quick) {
         history = [];
         selected = -1;
         clearCheck();
+        stats = { ms: 0, hints: 0, wrong: 0 };
+        clockOn = false;  // the time so far was the old game's
         newBtn.disabled = false;
         save();
         render();
@@ -300,8 +344,9 @@ function newGame(quick) {
 
 // Keep the game on the phone, so closing the app or reloading loses nothing.
 function save() {
+    tick();
     try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify({ puzzle, grid, marks, history }));
+        localStorage.setItem(SAVE_KEY, JSON.stringify({ puzzle, grid, marks, history, stats }));
     } catch (e) {
         // Storage full or blocked (some private modes): play on without saving.
     }
@@ -317,6 +362,8 @@ function load() {
             grid = saved.grid;
             marks = saved.marks;
             history = Array.isArray(saved.history) ? saved.history : [];
+            const s = saved.stats;
+            stats = s && [s.ms, s.hints, s.wrong].every(Number.isFinite) ? s : null;
             return true;
         }
     } catch (e) {
@@ -324,6 +371,23 @@ function load() {
     }
     return false;
 }
+
+
+// Stop the clock in the background and keep the time, as phones often close
+// background apps. Another tab may have saved a newer game since: leave that.
+document.addEventListener("visibilitychange", () => {
+    tick();
+    if (!document.hidden || !stats) return;
+    try {
+        const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (saved.puzzle.join() === puzzle.join() && saved.grid.join() === grid.join()
+            && saved.marks.join() === marks.join()) {
+            save();
+        }
+    } catch (e) {
+        // Nothing saved, or storage blocked: nothing to keep.
+    }
+});
 
 
 padEl.addEventListener("click", event => {
@@ -428,11 +492,13 @@ showFeedback();
 buildBoard();
 buildPad();
 if (load()) {
+    tick();
     render();
 } else {
     puzzle = generate().puzzle;
     grid = puzzle.slice();
     marks = new Array(81).fill(0);
+    stats = { ms: 0, hints: 0, wrong: 0 };
     save();
     render();
 }
