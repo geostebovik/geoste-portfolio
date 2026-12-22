@@ -412,6 +412,19 @@ installBtn.addEventListener("click", async () => {
 });
 
 
+// --- Feedback link ----------------------------------------------------------
+// An open game plays on without a connection, but the feedback page needs one.
+const feedbackLink = document.getElementById("feedback");
+
+function showFeedback() {
+    feedbackLink.hidden = !navigator.onLine;
+}
+
+window.addEventListener("online", showFeedback);
+window.addEventListener("offline", showFeedback);
+showFeedback();
+
+
 buildBoard();
 buildPad();
 if (load()) {

@@ -58,7 +58,7 @@ main {
     padding: 8px 0 24px;
 }
 
-/* Title row: the title centred, the Install button at the right. */
+/* Title row: the title centred, Feedback at the left, Install at the right. */
 header {
     position: relative;
     margin: 4px 0 10px;
@@ -88,6 +88,17 @@ h1 {
 
 #install[hidden] {
     display: none;
+}
+
+/* Up here, not under the pad: no extra height, and no stray taps in play. */
+#feedback {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 0 12px 0 4px;
+    line-height: 36px;
+    font-size: 0.9rem;
+    color: var(--mark);
 }
 
 /* The install-steps panel. */
