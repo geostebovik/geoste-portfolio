@@ -86,8 +86,17 @@ h1 {
     position: absolute;
     right: 0;
     top: 0;
+}
+header .left {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    gap: 6px;
+}
+header button {
     height: 36px;
-    padding: 0 14px;
+    padding: 0 12px;
     border: 1px solid var(--accent);
     border-radius: 18px;
     background: transparent;
@@ -95,6 +104,12 @@ h1 {
     font-family: inherit;
     font-size: 0.9rem;
     cursor: pointer;
+}
+
+header button[hidden] { display: none; }
+@media (max-width: 380px) {
+    header button { padding: 0 8px; }   /* room for the title between them */
+    header .left { gap: 4px; }
 }
 
 /* --- Board ------------------------------------------------------------- */
@@ -283,6 +298,7 @@ h1 {
     line-height: 1.45;
 }
 #message .old { color: var(--muted); }
+#message .cost { font-weight: 700; }
 #message .win { color: var(--good); font-weight: 700; }
 
 /* --- Buttons -------------------------------------------------------------------- */
@@ -339,3 +355,26 @@ dialog .choices button[value="new"] {
     background: var(--accent);
     color: var(--accent-text);
 }
+dialog form > button {
+    width: 100%;
+    height: 48px;
+    border: none;
+    border-radius: 10px;
+    background: var(--button-bg);
+    color: var(--button-text);
+    font-family: inherit;
+    font-size: 1rem;
+}
+dialog ol { margin: 0 0 14px; padding-left: 22px; line-height: 1.5; }
+dialog .note { color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
+dialog.ios .steps-other,
+dialog:not(.ios) .steps-ios { display: none; }
+
+/* --- The trend: one bar a game; tap one for its numbers ------------------------- */
+#trend-chart svg { display: block; width: 100%; }
+#trend-chart .bar { fill: var(--accent); }
+#trend-chart .hit { fill: transparent; cursor: pointer; }
+#trend-chart .on .bar { fill: var(--text); }
+#trend-chart line { stroke: var(--card-edge); stroke-width: 1; opacity: 0.5; }
+#trend-chart text { fill: var(--muted); font-size: 11px; font-family: var(--font); }
+#trend-detail { min-height: 1.4em; margin: 4px 0 10px; text-align: center; }

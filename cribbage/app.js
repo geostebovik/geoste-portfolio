@@ -3,6 +3,7 @@
 // Game.viewFor(state, 1): what a player in its seat could see.
 
 const SAVE_KEY = "cribbage-v1";
+const GAMES_KEY = "cribbage-games-v1";   // finished games, for the trend
 let delay = 700;   // ms before the computer plays, so you can follow it
 
 const $ = id => document.getElementById(id);
@@ -227,13 +228,44 @@ function drawCount(h) {
     showEl.innerHTML = rows.join("");
 }
 
+// The coach, after the crib is counted: your throw beside the best one.
+function reviewHtml(g) {
+    const two = cards => sorted(cards).map(cardText).join(" ");
+    const pts = n => n.toFixed(1) + (n === 1 ? " point" : " points");
+    if (g.verdict === "none") {
+        return `<div class="old">Your throw: ${two(g.threw)}</div>`
+            + `<div class="old">Not graded: this near the end, the score can change the right throw.</div>`;
+    }
+    if (g.verdict === "best") return `<div>Your throw: ${two(g.threw)}</div><div class="win">The best throw</div>`;
+    if (g.verdict === "close") {
+        return `<div>Your throw: ${two(g.threw)}</div><div class="win">A good throw</div>`
+            + `<div class="old">${two(g.best)} is too close to call</div>`;
+    }
+    return `<div>Your throw: ${two(g.threw)}, worth ${g.worth.toFixed(1)}</div>`
+        + `<div>Best: ${two(g.best)}, worth ${g.bestWorth.toFixed(1)}</div>`
+        + `<div class="cost">Cost: ${pts(g.cost)} on average</div>`;
+}
+
+// This hand's grade, if it was thrown with the coach watching.
+function handGrade() {
+    const g = state.coach && state.coach.grades[state.coach.grades.length - 1];
+    return g && g.hand === state.hand ? g : null;
+}
+
 // The last few things that happened, newest last.
 function drawMessage() {
-    const log = state.log.slice(-3);
+    if (state.phase === "show" && state.show.step === 2 && handGrade()) {
+        messageEl.innerHTML = reviewHtml(handGrade());
+        return;
+    }
+    // At the end, your throws take the place of the oldest line.
+    const lost = state.phase === "over" && state.coach ? Coach.mean(Coach.costs(state.coach.grades)) : null;
+    const log = state.log.slice(lost === null ? -3 : -2);
     messageEl.innerHTML = log.map((l, i) => {
         const cls = state.phase === "over" && i === log.length - 1 ? "win" : (i < log.length - 1 ? "old" : "");
         return `<div class="${cls}">${escapeHtml(l.text)}</div>`;
     }).join("");
+    if (lost !== null) messageEl.innerHTML += `<div>Your throws: ${lost.toFixed(2)} points lost a throw</div>`;
 }
 
 function escapeHtml(t) {
@@ -269,6 +301,10 @@ function act() {
         Game.deal(st);
     } else if (st.phase === "discard") {
         if (selected.length !== 2) return;
+        if (!st.coach) st.coach = { id: Date.now(), grades: [] };
+        const grade = Coach.gradeThrow(Game.viewFor(st, 0), selected);
+        grade.hand = st.hand;
+        st.coach.grades.push(grade);
         // The computer throws first, from its own view; then yours.
         if (st.discards[1] === null) Game.discard(st, 1, Opponent.chooseDiscard(Game.viewFor(st, 1)));
         Game.discard(st, 0, selected);
@@ -335,10 +371,32 @@ newDialog.addEventListener("close", () => {
 // --- Saving: after every move, so closing the app loses nothing -------------------
 
 function save() {
+    if (state.phase === "over") recordGame();
     try {
         localStorage.setItem(SAVE_KEY, JSON.stringify(state));
     } catch (e) {
         // Storage full or blocked: play on without saving.
+    }
+}
+
+function loadGames() {
+    try {
+        const g = JSON.parse(localStorage.getItem(GAMES_KEY));
+        if (Array.isArray(g)) return g.filter(x => x && Array.isArray(x.costs));
+    } catch (e) {
+        // Missing or damaged: start the list again.
+    }
+    return [];
+}
+
+// A finished game joins the trend; addGame ignores one already there.
+function recordGame() {
+    if (!state.coach) return;
+    const game = { id: state.coach.id, won: state.winner === 0, costs: Coach.costs(state.coach.grades) };
+    try {
+        localStorage.setItem(GAMES_KEY, JSON.stringify(Coach.addGame(loadGames(), game)));
+    } catch (e) {
+        // Storage full or blocked: this game is left out.
     }
 }
 
@@ -355,6 +413,107 @@ function load() {
     }
     return false;
 }
+
+
+// --- The trend panel ---------------------------------------------------------
+
+function drawTrend() {
+    const games = loadGames();
+    const t = Coach.trend(games);
+    const chart = $("trend-chart");
+    chart.textContent = "";
+    $("trend-detail").textContent = "";
+    if (t.games === 0) {
+        $("trend-text").textContent = "Finish a game to start your trend.";
+        return;
+    }
+    const n = Math.min(10, t.games);
+    let text = (n === 1 ? "Last game: " : "Last " + n + " games: ") + t.last.toFixed(2) + " points lost a throw.";
+    if (t.change) {
+        text += " The 10 before: " + t.before.toFixed(2) + ". ";
+        text += t.change === "better" ? "You're throwing better."
+            : t.change === "worse" ? "You're losing more than before."
+            : "Too close to call a change.";
+    } else {
+        text += " After 20 games, this compares your last 10 with the 10 before.";
+    }
+    $("trend-text").textContent = text;
+
+    // The last 20 games, oldest on the left. Tap a bar for its numbers.
+    const shown = games.filter(g => g.costs.length > 0).slice(-20);
+    const avg = shown.map(g => Coach.mean(g.costs));
+    const top = Math.max(1, Math.ceil(Math.max(...avg)));
+    const y = v => 112 - v / top * 100;
+    const slot = 296 / 20;
+    let svg = `<svg viewBox="0 0 320 130" role="group" aria-label="Points lost per throw, last ${shown.length} games">`;
+    for (const v of [0, top / 2, top]) {
+        svg += `<line x1="24" x2="320" y1="${y(v)}" y2="${y(v)}"/><text x="18" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    }
+    shown.forEach((g, i) => {
+        const x = 24 + i * slot, h = Math.max(2, 112 - y(avg[i])), r = Math.min(3, h);
+        svg += `<g data-i="${i}" tabindex="0" role="button" aria-label="Game ${i + 1}: ${avg[i].toFixed(2)}">`
+            + `<path class="bar" d="M${x + 2} 112v${-(h - r)}q0 ${-r} ${r} ${-r}h${slot - 4 - 2 * r}q${r} 0 ${r} ${r}v${h - r}z"/>`
+            + `<rect class="hit" x="${x}" y="8" width="${slot}" height="108"/></g>`;
+    });
+    chart.innerHTML = svg + `<text x="24" y="127">Older</text><text x="320" y="127" text-anchor="end">Newer</text></svg>`;
+    const pick = el => {
+        if (!el) return;
+        for (const g of chart.querySelectorAll("g")) g.classList.toggle("on", g === el);
+        const i = Number(el.dataset.i), c = shown[i].costs, back = shown.length - 1 - i;
+        $("trend-detail").textContent = (back === 0 ? "Latest game" : back === 1 ? "1 game ago" : back + " games ago")
+            + ": " + avg[i].toFixed(2) + " a throw; " + c.filter(x => x > 0).length + " of " + c.length + " cost points";
+    };
+    chart.onclick = chart.onpointerover = chart.onfocusin = e => pick(e.target.closest("g"));
+    pick(chart.querySelector("g:last-of-type"));
+}
+
+$("trend").addEventListener("click", () => {
+    drawTrend();
+    $("trend-panel").showModal();
+});
+
+
+// --- Install button ---------------------------------------------------------
+// Chrome and Edge (Android included) hand the page a "beforeinstallprompt"
+// event: keeping it lets the Install button open the browser's own install
+// dialog. iPhone and Firefox have no such event, so the button shows steps.
+const installBtn = $("install");
+const installHelp = $("install-help");
+let installPrompt = null;
+
+const installed = window.matchMedia("(display-mode: standalone)").matches
+    || window.navigator.standalone === true;  // iPhone's own flag
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent)
+    || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);  // iPad in desktop mode
+
+if (!installed) {
+    installBtn.hidden = false;
+    installHelp.classList.toggle("ios", isIOS);
+}
+
+window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();  // no browser banner; our button offers it instead
+    installPrompt = event;
+});
+
+window.addEventListener("appinstalled", () => {
+    installBtn.hidden = true;
+    installPrompt = null;
+});
+
+installBtn.addEventListener("click", async () => {
+    if (installPrompt) {
+        try {
+            await installPrompt.prompt();  // a refusal arrives here, so wait for it
+            await installPrompt.userChoice;
+            installPrompt = null;  // each event can be used once
+            return;
+        } catch (e) {
+            // The browser refused (e.g. not a real tap): show the steps instead.
+        }
+    }
+    installHelp.showModal();
+});
 
 
 myHandEl.addEventListener("click", event => {
